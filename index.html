@@ -490,21 +490,31 @@ const G9=[
 {fo:'EF',r:4,t1:.5,f:7,g:6.4,t2:.3,fa:[125,1e9],a:{E:7,F:4}}];
 const ZT=[[.1,.37,.71,.32,.45,.37],[.15,.56,1.07,.48,.68,.56],[.2,.75,1.42,.63,.9,.75],[.25,.93,1.78,.79,1.13,.93],[.3,1.12,2.14,.95,1.35,1.12],[.4,1.49,2.85,1.27,1.8,1.49],[.5,1.87,3.56,1.59,2.26,1.87],[.6,2.24,4.27,1.9,2.71,2.24],[.7,2.61,4.98,2.22,3.16,2.61],[.8,2.99,5.69,2.54,3.61,2.99],[.9,3.36,6.4,2.85,4.06,3.36],[1,3.73,7.12,3.17,4.51,3.73]];
 const S1=[.4,.8,1.2,1.6,2.5,4];
-function g509Svg(fo,q){const id='g9',t2=fo==='E'?0:q.t2,ramp=q.t1/Math.tan(15*Math.PI/180),xr=Math.max(q.r,q.f-ramp),Xl=Math.max(2,t2+1.6),Xr=q.f+2.4,Hs=Math.max((fo==='E'?q.r:q.g)-q.t1+1,1.6),Db=q.t1+1.1;
- const s=Math.min(150,500/(Xl+Xr)),ox=70+Xl*s,oy=30+Hs*s,X=x=>ox+x*s,Y=u=>oy-u*s,W=640,H=oy+Db*s+34;
- let path=`M${X(-Xl)},${Y(Hs)} L${X(0)},${Y(Hs)} `,top8;
- if(fo==='E')path+=`L${X(0)},${Y(-q.t1+q.r)} A${q.r*s},${q.r*s} 0 0 0 ${X(q.r)},${Y(-q.t1)} `;
- else{top8=-q.t1+q.g;const y8=top8-t2/Math.tan(8*Math.PI/180),yv=Math.max(-q.t1+q.r,Math.min(y8,top8));path+=`L${X(0)},${Y(top8)} L${X(-t2)},${Y(yv)} L${X(-t2)},${Y(-q.t1+q.r)} A${q.r*s},${q.r*s} 0 0 0 ${X(-t2+q.r)},${Y(-q.t1)} `}
- path+=`L${X(xr)},${Y(-q.t1)} L${X(q.f)},${Y(0)} L${X(Xr)},${Y(0)}`;
- const mat=path+` L${X(Xr)},${Y(-Db)} L${X(-Xl)},${Y(-Db)} Z`;
- let b=`<path class="mat" d="${mat}"/><path class="pr" d="${path}"/>`;
- b+=eL(X(0),Y(Hs),X(0),Y(.95))+eL(X(q.f),Y(0),X(q.f),Y(.95))+dH(id,X(0),X(q.f),Y(.7),'f = '+F(q.f,1));
- b+=eL(X(q.f),Y(-q.t1),X(Xr-.3),Y(-q.t1))+dV(id,X(Xr-.5),Y(0),Y(-q.t1),'t₁ = '+F(q.t1,1),true);
- const ac=[X(fo==='E'?0:-t2)+q.r*s*0.29,Y(-q.t1+q.r*0.29)];b+=lead(ac[0],ac[1],X(q.f*0.55)+10,Y(Math.max(Hs*0.62,1.25)),'r = '+F(q.r,1));
- b+=tX(X(q.f)+6,Y(0)-7,'15°','start','sm');
- if(fo!=='E'){b+=eL(X(-t2),Y(-q.t1),X(-t2),Y(-q.t1-.75))+eL(X(0),Y(-q.t1+.2),X(0),Y(-q.t1-.75))+dH(id,X(-t2),X(0),Y(-q.t1-.55),'t₂ = '+F(t2,2),false);
-  b+=eL(X(-t2-.1),Y(-q.t1),X(-t2-1.1),Y(-q.t1))+eL(X(0),Y(top8),X(-t2-1.1),Y(top8))+dV(id,X(-t2-.9),Y(-q.t1),Y(top8),'g ≈ '+F(q.g,1),true);
-  if(fo==='F')b+=tX(X(-t2)-4,Y(top8)-8,'8°','end','sm')}
+function g509Svg(fo,q){const id='g9',D=Math.PI/180,r=q.r,t1=q.t1,f=q.f,t2=fo==='E'?0:q.t2,ac=(fo==='G'?17.5:15)*D,as=8*D;
+ const arcP=(cx,cy,a0,a1,n=14)=>{const p=[];for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*D;p.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return p};
+ let c1x,c1y=-t1+r,ytop,A1;
+ if(fo==='E'){c1x=r;A1=arcP(c1x,c1y,180,270);ytop=null}
+ else{c1x=r-t2;ytop=c1y+(r-c1x*Math.cos(as))/Math.sin(as);A1=arcP(c1x,c1y,180-8,270)}
+ const c2x=f-(r-(r-t1)*Math.cos(ac))/Math.sin(ac),A2=arcP(c2x,c1y,270,270+ac/D);
+ const Hs=Math.max(fo==='E'?r+0.6:ytop+0.7,1.4),Db=t1+1.1,Xl=Math.max(1.8,t2+1.5),Xr=f+2.2;
+ const s=Math.min(150,480/(Xl+Xr),300/(Hs+Db)),ox=80+Xl*s,oy=36+Hs*s,X=x=>ox+x*s,Y=u=>oy-u*s,W=640,H=oy+Db*s+40;
+ const prof=[[-Xl,Hs],[0,Hs],...(fo==='E'?[]:[[0,ytop]]),...A1,...A2,[f,0],[Xr,0]];
+ const P2=a=>a.map(p=>r1(X(p[0]))+','+r1(Y(p[1]))).join(' ');
+ let b=`<polygon class="part" points="${P2([...prof,[Xr,-Db],[-Xl,-Db]])}"/><polyline class="pr" points="${P2(prof)}"/>`;
+ if(fo!=='E')b+=`<line class="el" x1="${r1(X(0))}" y1="${r1(Y(ytop))}" x2="${r1(X(0))}" y2="${r1(Y(-t1-0.3))}"/>`;
+ b+=`<line class="el" x1="${r1(X(0))}" y1="${r1(Y(0))}" x2="${r1(X(f))}" y2="${r1(Y(0))}"/>`;
+ b+=eL(X(0),Y(Hs),X(0),Y(Hs)-18)+eL(X(f),Y(0),X(f),Y(Hs)-18)+dH(id,X(0),X(f),Y(Hs)-12,'f = '+F(f,1)+' +0,2');
+ const xt=X(Xr-1.5);b+=eL(X(c2x),Y(-t1),xt+6,Y(-t1))+(t1*s<24?`<line class="dl" x1="${r1(xt)}" y1="${r1(Y(0))}" x2="${r1(xt)}" y2="${r1(Y(-t1))}" marker-start="url(#a${id})" marker-end="url(#a${id})"/>`+tX(xt+7,Y(-t1)+16,'t₁ = '+F(t1,1)+' +0,1','start'):dV(id,xt,Y(0),Y(-t1),'t₁ = '+F(t1,1)+' +0,1'));
+ if(fo!=='E'){const yy=Y(-t1-0.55);b+=eL(X(-t2),Y(c1y),X(-t2),yy+6)+dH(id,X(-t2),X(0),yy,'t₂ = '+F(t2,2)+' +0,05',false);
+  const xg=X(-t2-0.9);b+=eL(X(c1x),Y(-t1),xg-6,Y(-t1))+eL(X(0),Y(ytop),xg-6,Y(ytop))+dV(id,xg,Y(-t1),Y(ytop),'g ≈ '+F(q.g,1),true);
+}
+ const m1=A1[Math.round(A1.length/2)],m2=A2[Math.round(A2.length/2)];
+ b+=lead(X(m1[0]),Y(m1[1]),X(c1x)+40,Y(Math.min(Hs*0.55,ytop??Hs)*0.9),'r = '+F(r,1));
+ b+=lead(X(m2[0]),Y(m2[1]),X(c2x)+30,Y(-t1-0.6),'r = '+F(r,1));
+ const ang=(cx,cy,a0,a1,rho,lab,la,noext)=>{const P=a=>[cx+rho*Math.cos(a*D),cy-rho*Math.sin(a*D)],p0=P(a0),p1=P(a1),e=[cx+(rho+16)*Math.cos(a1*D),cy-(rho+16)*Math.sin(a1*D)],t=[cx+(rho+10)*Math.cos(la*D),cy-(rho+10)*Math.sin(la*D)];
+  return (noext?'':`<line class="dl" style="stroke-width:.7" x1="${r1(cx)}" y1="${r1(cy)}" x2="${r1(e[0])}" y2="${r1(e[1])}"/>`)+`<path class="dl" fill="none" d="M${r1(p0[0])},${r1(p0[1])} A${rho},${rho} 0 0 0 ${r1(p1[0])},${r1(p1[1])}" marker-start="url(#a${id})" marker-end="url(#a${id})"/>`+tX(t[0]+4,t[1]+4,lab,'start')};
+ b+=ang(X(f),Y(0),0,ac/D,70,(fo==='G'?'17,5°':'15°'),ac/D/2);
+ if(fo==='F')b+=ang(X(0),Y(ytop),262,270,70,'8°',282,true);
  return SV(id,W,H,b)}
 function gole(){const d=num($('g-d').value),fo=$('g-f').value,st=$('g-s').value,z=num($('g-z').value),o=$('g-out');
  const rows=G9.filter(g=>g.fo.includes(fo)),rg=g=>st==='n'?g.n:g.fa,ok=rows.filter(g=>rg(g)&&d>rg(g)[0]&&d<=rg(g)[1]);
@@ -513,7 +523,7 @@ function gole(){const d=num($('g-d').value),fo=$('g-f').value,st=$('g-s').value,
  if(best){h=`<div class="lbl">Gola consigliata per Ø ${F(d,d%1?1:0)}${ok.length>1?' (raggio serie 1 preferito)':''}</div><div class="big">${fo} ${nm(best)}</div><span class="num">Gola DIN 509 – ${fo} ${nm(best)}</span>
  <div class="kv"><div><span class="lbl">Raggio r</span><b>${F(best.r,1)} ±0,1</b></div><div><span class="lbl">Profondità t₁</span><b>${F(best.t1,1)} +0,1</b></div><div><span class="lbl">Larghezza f</span><b>${F(best.f,1)} +0,2</b></div><div><span class="lbl">g (indicativa)</span><b>${F(best.g,1)}</b></div>${fo!=='E'?`<div><span class="lbl">Profondità in piano t₂</span><b>${F(best.t2,2)} +0,05</b></div>`:''}<div><span class="lbl">Smusso min. controparte a</span><b>${F(best.a[fo],1)}</b></div>`;
   if(z>0){const zr=ZT.find(x=>x[0]===z),e=fo==='G'?[zr[3],zr[3]]:fo==='H'?[zr[4],zr[5]]:[zr[1],zr[2]];h+=`<div><span class="lbl">Spostamento e₁ (cilindro)</span><b>${F(e[0],2)}</b></div><div><span class="lbl">Spostamento e₂ (spallamento)</span><b>${F(e[1],2)}</b></div>`}
-  h+='</div>'+g509Svg(fo,best)+`<p class="note">Disegno in scala, sezione con spallamento a sinistra e cilindro a destra.${fo==='G'||fo==='H'?' Per le forme G e H gli angoli dipendono dall\'inserto (DIN 4967/4969): il profilo è indicativo.':''}</p>`;
+  h+='</div>'+g509Svg(fo,best)+`<p class="note">Disegno in scala come le figure 1–4 della DIN 509: due raggi r (lato spallamento e lato cilindro) con tratto rettilineo al fondo t₁; f dalla faccia finita dello spallamento alla fine del fianco a 15°; g è l'altezza dal fondo gola al punto in cui il fianco a 8° incontra la faccia (quota di riferimento).${fo==='G'||fo==='H'?' Per le forme G e H gli angoli dipendono dall\'inserto (DIN 4967/4969): il profilo è indicativo.':''}</p>`;
   if(ok.length>1)h+=`<p class="note">Ammessa anche: ${ok.filter(g=>g!==best).map(g=>fo+' '+nm(g)).join(', ')}.</p>`}
  else h=`<p class="err">Nessuna gola ${fo} per Ø ${F(d,1)} con sollecitazione ${st==='n'?'normale':'a fatica'}: prova l'altra sollecitazione o un'altra forma.</p>`;
  const rr=g=>g?(g[1]>1e8?'> '+F(g[0],0):F(g[0],g[0]%1?1:0)+' – '+F(g[1],0)):'–';
