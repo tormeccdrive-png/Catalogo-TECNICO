@@ -1,6 +1,6 @@
 /* Calcolatori tecnici TORMECC - funzionamento offline.
    Cambia VERSIONE ogni volta che aggiorni i file, così i telefoni scaricano la nuova versione. */
-const VERSIONE = 'calcolatori-v10';
+const VERSIONE = 'calcolatori-v11';
 const FILE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-180.png'];
 
 self.addEventListener('install', e => {
@@ -14,7 +14,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   // pagina: prima la rete (per gli aggiornamenti), se manca la rete la copia salvata
   if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(VERSIONE).then(x => x.put('./index.html', c)); return r; })
+    e.respondWith(fetch(e.request.url, {cache: 'no-store'}).then(r => { const c = r.clone(); caches.open(VERSIONE).then(x => x.put('./index.html', c)); return r; })
       .catch(() => caches.match('./index.html')));
     return;
   }
