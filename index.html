@@ -542,7 +542,7 @@ function d76Svg(ext,P,t,g1,g2,r,names,d){const id='d7',R=d/2,W=640,nm=names[3];
  else{const blk=[[xb,Rout],[xe,Rout],[xe,-Rout],[xb,-Rout],...wavy(-Rout,Rout)],cav=[[-cl,0],...top,...mir(top).reverse()];
   b+=`<polygon class="part" points="${P2(blk)}"/><polygon points="${P2(blk)}" fill="url(#h${id})"/><polygon class="hole" points="${P2(cav)}"/><polygon class="pr" points="${P2(blk)}"/><polygon class="pr" points="${P2(cav)}"/>`;
   [1,-1].forEach(sg=>b+=ln(g2,sg*vT,g2,sg*R))}
- [1,-1].forEach(sg=>b+=ln(g2,sg*vR,xe,sg*vR,'th'));
+ [1,-1].forEach(sg=>b+=ln(xat(vR),sg*vR,xe,sg*vR,'th'));
  b+=`<line class="ax" x1="${r1(X(xb)-16)}" y1="${r1(Y(0))}" x2="${r1(X(xe)+16)}" y2="${r1(Y(0))}"/>`;
  const xd=X(xe)+34;b+=eL(X(xe)-2,Y(R),xd+6,Y(R))+eL(X(xe)-2,Y(-R),xd+6,Y(-R))+dV(id,xd,Y(R),Y(-R),names[0]);
  const xg=X(xb)-30;b+=eL(X(r),Y(Rg),xg-6,Y(Rg))+eL(X(r),Y(-Rg),xg-6,Y(-Rg))+dV(id,xg,Y(Rg),Y(-Rg),names[1],true);
