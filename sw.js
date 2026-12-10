@@ -1,6 +1,6 @@
 /* Calcolatori tecnici TORMECC - funzionamento offline.
    Cambia VERSIONE ogni volta che aggiorni i file, così i telefoni scaricano la nuova versione. */
-const VERSIONE = 'calcolatori-v3';
+const VERSIONE = 'calcolatori-v4';
 const FILE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-180.png'];
 
 self.addEventListener('install', e => {

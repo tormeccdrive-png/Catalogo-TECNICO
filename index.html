@@ -204,7 +204,8 @@ tr.hl td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 <section id="gole76" hidden>
 <div class="calc">
 <div class="pane">
-<h2>Uscite e gole per filetti DIN 76-1</h2>
+<h2>Uscite e gole per filetti metrici M (DIN 76-1)</h2>
+<p class="note" style="margin-top:-6px"><b>Valide solo per filettature metriche ISO (M, passo grosso e fine).</b> Per filetti gas, Whitworth, americani o trapezoidali non vanno usate.</p>
 <label for="d-t">Filetto</label>
 <select id="d-t"><option value="E">Esterno (vite)</option><option value="I">Interno (madrevite)</option></select>
 <div class="row">
@@ -524,29 +525,36 @@ function gole(){const d=num($('g-d').value),fo=$('g-f').value,st=$('g-s').value,
 const coarse=d=>{const r=fam.M[3].find(r=>metr(r[0])===d);return r?r[1]:null};
 const tol13=(x,ext)=>{const i=L.ix(L.R,x);if(i<0)return'';const it=L.IT[ext&&x<=3?12:13][i]/1000;return ext?`0 / −${F(it,2)} (${x<=3?'h12':'h13'})`:`+${F(it,2)} / 0 (H13)`};
 function d76Svg(ext,P,t,g1,g2,r,names,d){const id='d7',R=d/2,T30=Math.tan(Math.PI/6),W=640,nm=names[3];
- const arcPts=(cx,cy,a0,a1)=>{const q=[];for(let i=0;i<=10;i++){const a=(a0+(a1-a0)*i/10)*Math.PI/180;q.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return q};
- let top,Rmax,thinR,h,x0=Math.max(4*P,3),ch,xs,xe,Rg,Rin,Rout,Rb;
- if(ext){const R3=R-0.61343*P;Rg=R-t;h=R-R3;ch=t/T30;xs=x0+g2;xe=xs+2.5*P;Rout=R+1.6*P;thinR=R3;Rin=R;
-  top=[[0,R3],[h,R],[x0,R],[x0+Math.min(ch,g2-r),Rg],[xs-r,Rg],...arcPts(xs-r,Rg+r,270,360),[xs,Rout],[xe,Rout]];Rmax=Rout}
- else{const R1=R-0.54127*P;Rg=R+t;h=R-R1;ch=(Rg-R1)/T30;xs=x0+g2;xe=xs+2.5*P;Rb=Math.max(R1-0.8*P,R1*0.6);Rout=Rg+1.8*P;thinR=R;Rin=R1;
-  top=[[0,R],[h,R1],[x0,R1],[x0+Math.min(ch,g2-r),Rg],[xs-r,Rg],...arcPts(xs-r,Rg-r,90,0),[xs,Rb],[xe,Rb]];Rmax=Rout}
- const s=Math.min(480/xe,300/(2*Rmax),60),ox=110,oy=58+Rmax*s,X=x=>ox+x*s,Y=v=>oy-v*s,H=oy+Rmax*s+62;
+ const arc=(cx,cy,a0,a1)=>{const q=[];for(let i=0;i<=10;i++){const a=(a0+(a1-a0)*i/10)*Math.PI/180;q.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return q};
+ const Lt=Math.max(3.5*P,2.5),xe=g2+Lt,xb=-Math.max(2.2*P,2);let top,ch,Rg,Rin,Rext,h,Rout,ctr;
+ if(ext){const R3=R-0.61343*P;Rg=R-t;ch=t/T30;h=R-R3;Rout=R+2*P;Rin=R3;Rext=R;
+  top=[[0,Rout],[0,Rg+r],...arc(r,Rg+r,180,270),[Math.max(r,g1-ch),Rg],[g1,R],[xe-h,R],[xe,R3]]}
+ else{const R1=R-0.54127*P;Rg=R+t;ch=(Rg-R1)/T30;h=R-R1;Rout=Rg+1.8*P;Rin=R1;Rext=R;const Rs=Math.max(R1-0.8*P,R1*0.6);
+  top=[[xb,Rs],[0,Rs],[0,Rg-r],...arc(r,Rg-r,180,90),[Math.max(r,g1-ch),Rg],[g1,R1],[xe-h,R1],[xe,R]]}
+ const Vt=ext?Rout:Rout,s=Math.min(430/(xe-xb),290/(2*Vt),60),ox=120-xb*s,oy=56+Vt*s,X=x=>ox+x*s,Y=v=>oy-v*s,H=Y(-Vt)+92;
  const P2=a=>a.map(q=>r1(X(q[0]))+','+r1(Y(q[1]))).join(' '),mir=a=>a.map(q=>[q[0],-q[1]]);
+ const wavy=(v0,v1)=>{const q=[],n=60,A=0.02*Math.abs(v1-v0);for(let i=0;i<=n;i++){const v=v0+(v1-v0)*i/n;q.push([xb+A*Math.sin(i/n*Math.PI*7),v])}return q};
  let b=`<defs><pattern id="h${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#7d847f" stroke-width="1"/></pattern></defs>`;
- if(ext){const out=[...top,...mir(top).reverse()];b+=`<polygon class="part" points="${P2(out)}"/><polygon class="pr" points="${P2(out)}"/>`;
-  b+=`<line class="pr" x1="${r1(X(h))}" y1="${r1(Y(R))}" x2="${r1(X(h))}" y2="${r1(Y(-R))}" style="stroke-width:1"/>`}
- else{[1,-1].forEach(sg=>{const tp=sg>0?top:mir(top),poly=[...tp,[xe,sg*Rout],[0,sg*Rout]];b+=`<polygon class="part" points="${P2(poly)}"/><polygon points="${P2(poly)}" fill="url(#h${id})"/><polygon class="pr" points="${P2(poly)}"/>`})}
- [1,-1].forEach(sg=>b+=`<line class="th" x1="${r1(X(h))}" y1="${r1(Y(sg*thinR))}" x2="${r1(X(x0))}" y2="${r1(Y(sg*thinR))}"/>`);
- b+=`<line class="ax" x1="${r1(ox-18)}" y1="${r1(Y(0))}" x2="${r1(X(xe)+18)}" y2="${r1(Y(0))}"/>`;
- const Rd=ext?R:R,xd=ox-44;b+=eL(X(ext?h:0)-4,Y(Rd),xd-6,Y(Rd))+eL(X(ext?h:0)-4,Y(-Rd),xd-6,Y(-Rd))+dV(id,xd,Y(Rd),Y(-Rd),names[0],true);
- const xm=X((x0+Math.min(ch,g2-r)+xs-r)/2);b+=`<line class="dl" x1="${r1(xm)}" y1="${r1(Y(Rg))}" x2="${r1(xm)}" y2="${r1(Y(-Rg))}" marker-start="url(#a${id})" marker-end="url(#a${id})"/>`+tX(xm+7,Y(Rg*0.42)+4,names[1],'start');
- const yT=Y(Rmax)-20,yB=Y(-Rmax)+20;
- b+=eL(X(x0),Y(Rin),X(x0),yT-6)+eL(X(xs),Y(ext?Rout:Rg-r),X(xs),yT-6)+dH(id,X(x0),X(xs),yT,'g₂ max '+F(g2,2));
- b+=eL(X(xs-g1),Y(-Rg),X(xs-g1),yB+6)+eL(X(xs),Y(ext?-Rout:-(Rg-r)),X(xs),yB+6)+dH(id,X(xs-g1),X(xs),yB,'g₁ min '+F(g1,2),false);
- const am=ext?[xs-r+r*Math.cos(Math.PI*1.75),Rg+r+r*Math.sin(Math.PI*1.75)]:[xs-r+r*Math.cos(Math.PI/4),Rg-r+r*Math.sin(Math.PI/4)];
- b+=ext?lead(X(am[0]),Y(am[1]),X(x0)+6,Y((R+Rout)/2),'r '+F(r,2)):lead(X(am[0]),Y(am[1]),X(x0)-8,Y(Rin*0.45),'r '+F(r,2));
- b+=ext?tX(X(x0)-6,Y(-R)+17,'30°','end','sm'):tX(X(x0)-6,Y(Rin)+17,'30°','end','sm');
- b+=tX(X(h)+8,ext?Y(R*0.5)+4:Y(0)-8,nm,'start','sm');
+ if(ext){const out=[[xb,Rout],...top,...mir(top).reverse(),[xb,-Rout],...wavy(-Rout,Rout)];b+=`<polygon class="part" points="${P2(out)}"/><polygon class="pr" points="${P2(out)}"/>`;
+  b+=`<line class="pr" style="stroke-width:1.2" x1="${r1(X(xe-h))}" y1="${r1(Y(R))}" x2="${r1(X(xe-h))}" y2="${r1(Y(-R))}"/>`;
+  b+=`<line class="pr" x1="${r1(X(g2))}" y1="${r1(Y(R))}" x2="${r1(X(g2))}" y2="${r1(Y(-R))}"/>`}
+ else{[1,-1].forEach(sg=>{const tp=sg>0?top:mir(top),poly=[...tp,[xe,sg*Rout],[xb,sg*Rout],...wavy(sg*Rout,tp[0][1]).slice(1)];b+=`<polygon class="part" points="${P2(poly)}"/><polygon points="${P2(poly)}" fill="url(#h${id})"/><polygon class="pr" points="${P2(poly)}"/>`;
+  b+=`<line class="pr" x1="${r1(X(g2))}" y1="${r1(Y(sg*Rin))}" x2="${r1(X(g2))}" y2="${r1(Y(sg*R))}"/>`})}
+ [1,-1].forEach(sg=>b+=`<line class="th" x1="${r1(X(g2))}" y1="${r1(Y(sg*(ext?Rin:R)))}" x2="${r1(X(xe))}" y2="${r1(Y(sg*(ext?Rin:R)))}"/>`);
+ b+=`<line class="ax" x1="${r1(X(xb)-16)}" y1="${r1(Y(0))}" x2="${r1(X(xe)+16)}" y2="${r1(Y(0))}"/>`;
+ const xd=X(xe)+34;b+=eL(X(xe)-2,Y(R),xd+6,Y(R))+eL(X(xe)-2,Y(-R),xd+6,Y(-R))+dV(id,xd,Y(R),Y(-R),names[0]);
+ const xg=X(xb)-30;b+=eL(X(r),Y(Rg),xg-6,Y(Rg))+eL(X(r),Y(-Rg),xg-6,Y(-Rg))+dV(id,xg,Y(Rg),Y(-Rg),names[1],true);
+ const yb0=Y(-Rout),y1=yb0+26,y2=yb0+56;
+ b+=eL(X(0),yb0,X(0),y2+6)+eL(X(g1),Y(-Rin),X(g1),y1+6)+eL(X(g2),Y(-(ext?R:Rin)),X(g2),y2+6);
+ b+=`<line class="dl" x1="${r1(X(0))}" y1="${r1(y1)}" x2="${r1(X(g1))}" y2="${r1(y1)}" marker-start="url(#a${id})" marker-end="url(#a${id})"/><line class="dl" x1="${r1(X(0))}" y1="${r1(y2)}" x2="${r1(X(g2))}" y2="${r1(y2)}" marker-start="url(#a${id})" marker-end="url(#a${id})"/>`+tX(X(0)-8,y1+4,'g₁ min '+F(g1,2),'end')+tX(X(g2)+8,y2+4,'g₂ max '+F(g2,2),'start');
+ if(ext){const m=arc(r,Rg+r,180,270)[5];b+=lead(X(m[0]),Y(m[1]),X(r)+26,Y(Rout)+4,'r '+F(r,2))}
+ else{const m=arc(r,Rg-r,180,90)[5];b+=lead(X(m[0]),Y(m[1]),X(r)+30,Y(Rin*0.45),'r '+F(r,2))}
+ const cx=X(g1),cy=Y(Rin),sg=ext?-1:1,rho=66,L=rho+34,a=Math.PI/6;
+ const ex=cx+L*Math.cos(a),ey=cy+sg*L*Math.sin(a),p0=[cx+rho,cy],p1=[cx+rho*Math.cos(a),cy+sg*rho*Math.sin(a)];
+ b+=`<line class="dl" x1="${r1(cx)}" y1="${r1(cy)}" x2="${r1(ex)}" y2="${r1(ey)}" style="stroke-width:.8"/>`;
+ b+=`<path class="dl" fill="none" d="M${r1(p0[0])},${r1(p0[1])} A${rho},${rho} 0 0 ${ext?0:1} ${r1(p1[0])},${r1(p1[1])}" marker-start="url(#a${id})" marker-end="url(#a${id})"/>`;
+ b+=tX(cx+(rho+8)*Math.cos(a/2),cy+sg*(rho+8)*Math.sin(a/2)+(ext?0:10),'30° min.','start');
+ b+=tX(X(g2)+8,ext?Y(R*0.5)+4:Y(-Rin*0.5)+4,nm,'start','sm');
  return SV(id,W,H,b)}
 function d76opts(){const ext=$('d-t').value==='E';$('d-g').innerHTML=ext?'<option value="0">A – normale</option><option value="1">B – corta (utensile speciale)</option>':'<option value="0">C – normale</option><option value="1">D – corta</option>';
  $('d-P').innerHTML=L.D76.E.map(r=>`<option value="${r[0]}">${F(r[0],r[0]%1?2:0).replace(/(,\d)0$/,'$1')}</option>`).join('');setP()}
@@ -560,7 +568,7 @@ function d76(){const ext=$('d-t').value==='E',d=num($('d-d').value),P=num($('d-P
  else{const dg=d+r[4],g1=r[b?6:5],g2=r[b?8:7];h=`<div class="lbl">Ø fondo gola D<sub>g</sub> · gola ${b?'D':'C'} per ${nm}</div><div class="big">Ø ${F(dg,2)}</div><span class="num">tolleranza ${tol13(dg,false)}</span>
   <div class="kv">${kv('Larghezza g₁ min',F(g1,2))}${kv('Larghezza g₂ max',F(g2,2))}${kv('Raggio r ≈',F(r[9],2))}${kv('Uscita e₁ max (normale)',F(r[1],2))}${kv('Uscita e₂ max (corta)',F(r[2],2))}${kv('Uscita e₃ max (lunga)',F(r[3],2))}</div>`
   +d76Svg(false,P,r[4]/2,g1,g2,r[9],['Ø'+F(d,d%1?1:0),'Ø'+F(dg,2),'',nm],d)}
- o.innerHTML=h+`<p class="note">Disegno in scala (filetto schematico), ${ext?'vite con gola verso lo spallamento':'madrevite con gola verso il fondo o lo spallamento'}. ${ext?'Tipo A da usare se il disegno non dice altro; il tipo B solo se serve una gola corta e richiede utensili speciali.':'Tipo C da usare se il disegno non dice altro; il tipo D solo se serve una gola corta.'}</p>`}
+ o.innerHTML=h+`<p class="note">Disegno in scala, filetto in rappresentazione convenzionale (ISO 6410): ${ext?'linea grossa sul diametro esterno d, sottile sul nocciolo d₃':'linea grossa sul foro D₁, sottile sul diametro D'}, linea di fine filetto a g₂. ${ext?'vite con gola verso lo spallamento':'madrevite con gola verso il fondo o lo spallamento'}. ${ext?'Tipo A da usare se il disegno non dice altro; il tipo B solo se serve una gola corta e richiede utensili speciali.':'Tipo C da usare se il disegno non dice altro; il tipo D solo se serve una gola corta.'}</p>`}
 $('d-t').onchange=d76opts;$('d-d').oninput=setP;['d-P','d-g'].forEach(i=>$(i).onchange=d76);d76opts();
 
 /* SEEGER DIN 472 */
