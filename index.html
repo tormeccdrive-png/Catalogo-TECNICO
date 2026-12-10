@@ -525,12 +525,13 @@ function gole(){const d=num($('g-d').value),fo=$('g-f').value,st=$('g-s').value,
 const coarse=d=>{const r=fam.M[3].find(r=>metr(r[0])===d);return r?r[1]:null};
 const tol13=(x,ext)=>{const i=L.ix(L.R,x);if(i<0)return'';const it=L.IT[ext&&x<=3?12:13][i]/1000;return ext?`0 / −${F(it,2)} (${x<=3?'h12':'h13'})`:`+${F(it,2)} / 0 (H13)`};
 function d76Svg(ext,P,t,g1,g2,r,names,d){const id='d7',R=d/2,W=640,nm=names[3];
- const arc=(cx,cy,a0,a1)=>{const q=[];for(let i=0;i<=10;i++){const a=(a0+(a1-a0)*i/10)*Math.PI/180;q.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return q};
- const Lt=Math.max(3.5*P,2.5),xe=g2+Lt;let top,Rg,Rin,h,Rout,xb,hole,Rc,cl;
- if(ext){const R3=R-0.61343*P;Rg=R-t;h=R-R3;Rout=R+2*P;Rin=R3;xb=-Math.max(1.6*P,1.5);
-  top=[[0,Rout],[0,Rg+r],...arc(r,Rg+r,180,270),[g1,Rg],[g2,R],[xe-h,R],[xe,R3]]}
- else{const R1=R-0.54127*P;Rg=R+t;h=R-R1;Rout=Rg+1.8*P;Rin=R1;Rc=R1;cl=Rc/Math.tan(59*Math.PI/180);xb=-cl-Math.max(1.4*P,1.2);
-  top=[[0,Rc],[0,Rg-r],...arc(r,Rg-r,180,90),[g1,Rg],[g2,R1],[xe-h,R1],[xe,R]]}
+ const arcC=(cx,cy,a0,a1)=>{const q=[];for(let i=0;i<=10;i++){const a=(a0+(a1-a0)*i/10)*Math.PI/180;q.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return q};
+ const Lt=Math.max(3.5*P,2.5),xe=g2+Lt;let top,Rg,Rin,h,Rout,xb,Rc,cl,vT,vR;
+ if(ext){const R3=R-0.61343*P;Rg=R-t;h=R-R3;Rout=R+2*P;Rin=R3;xb=-Math.max(1.6*P,1.5);vT=R;vR=R3}
+ else{const R1=R-0.54127*P;Rg=R+t;h=R-R1;Rout=Rg+1.8*P;Rin=R1;Rc=R1;cl=Rc/Math.tan(59*Math.PI/180);xb=-cl-Math.max(1.4*P,1.2);vT=R1;vR=R}
+ const xat=v=>g1+(v-vR)*(g2-g1)/(vT-vR),xf=xat(Rg),beta=Math.atan(Math.abs(vT-vR)/(g2-g1)),bd=beta*180/Math.PI,tb=r*Math.tan(beta/2);
+ if(ext)top=[[0,Rout],[0,Rg+r],...arcC(r,Rg+r,180,270),...arcC(xf-tb,Rg+r,270,270+bd),[g2,R],[xe-h,R],[xe,vR]];
+ else top=[[0,Rc],[0,Rg-r],...arcC(r,Rg-r,180,90),...arcC(xf-tb,Rg-r,90,90-bd),[g2,vT],[xe-h,vT],[xe,R]];
  const s=Math.min(430/(xe-xb),290/(2*Rout),60),ox=118-xb*s,oy=62+Rout*s,X=x=>ox+x*s,Y=v=>oy-v*s,H=Y(-Rout)+92;
  const P2=a=>a.map(q=>r1(X(q[0]))+','+r1(Y(q[1]))).join(' '),mir=a=>a.map(q=>[q[0],-q[1]]);
  const wavy=(v0,v1)=>{const q=[],n=60,A=0.02*Math.abs(v1-v0);for(let i=0;i<=n;i++){const v=v0+(v1-v0)*i/n;q.push([xb+A*Math.sin(i/n*Math.PI*7),v])}return q};
@@ -538,27 +539,25 @@ function d76Svg(ext,P,t,g1,g2,r,names,d){const id='d7',R=d/2,W=640,nm=names[3];
  const ln=(x1,y1,x2,y2,c='pr',st='')=>`<line class="${c}"${st?` style="${st}"`:''} x1="${r1(X(x1))}" y1="${r1(Y(y1))}" x2="${r1(X(x2))}" y2="${r1(Y(y2))}"/>`;
  if(ext){const out=[[xb,Rout],...top,...mir(top).reverse(),[xb,-Rout],...wavy(-Rout,Rout)];b+=`<polygon class="part" points="${P2(out)}"/><polygon class="pr" points="${P2(out)}"/>`;
   b+=ln(xe-h,R,xe-h,-R,'pr','stroke-width:1.2')+ln(g2,R,g2,-R)}
- else{const blk=[[xb,Rout],[xe,Rout],[xe,-Rout],[xb,-Rout],...wavy(-Rout,Rout)],cav=[[-cl,0],...top,[xe,R],...mir(top).reverse()].filter((q,i,a)=>!(i>0&&q[0]===a[i-1][0]&&q[1]===a[i-1][1]));
-  const cav2=[[-cl,0],...top,...mir([...top]).reverse()];
-  b+=`<polygon class="part" points="${P2(blk)}"/><polygon points="${P2(blk)}" fill="url(#h${id})"/><polygon class="hole" points="${P2(cav2)}"/><polygon class="pr" points="${P2(blk)}"/><polygon class="pr" points="${P2(cav2)}"/>`;
-  [1,-1].forEach(sg=>b+=ln(g2,sg*R1i(),g2,sg*R));
- }
- function R1i(){return Rin}
- [1,-1].forEach(sg=>b+=ln(g2,sg*(ext?Rin:R),xe,sg*(ext?Rin:R),'th'));
+ else{const blk=[[xb,Rout],[xe,Rout],[xe,-Rout],[xb,-Rout],...wavy(-Rout,Rout)],cav=[[-cl,0],...top,...mir(top).reverse()];
+  b+=`<polygon class="part" points="${P2(blk)}"/><polygon points="${P2(blk)}" fill="url(#h${id})"/><polygon class="hole" points="${P2(cav)}"/><polygon class="pr" points="${P2(blk)}"/><polygon class="pr" points="${P2(cav)}"/>`;
+  [1,-1].forEach(sg=>b+=ln(g2,sg*vT,g2,sg*R))}
+ [1,-1].forEach(sg=>b+=ln(g2,sg*vR,xe,sg*vR,'th'));
  b+=`<line class="ax" x1="${r1(X(xb)-16)}" y1="${r1(Y(0))}" x2="${r1(X(xe)+16)}" y2="${r1(Y(0))}"/>`;
  const xd=X(xe)+34;b+=eL(X(xe)-2,Y(R),xd+6,Y(R))+eL(X(xe)-2,Y(-R),xd+6,Y(-R))+dV(id,xd,Y(R),Y(-R),names[0]);
  const xg=X(xb)-30;b+=eL(X(r),Y(Rg),xg-6,Y(Rg))+eL(X(r),Y(-Rg),xg-6,Y(-Rg))+dV(id,xg,Y(Rg),Y(-Rg),names[1],true);
  const yb0=Y(-Rout),y1=yb0+26,y2=yb0+56;
- b+=eL(X(0),Y(ext?-Rout:-Rg+r),X(0),y2+6)+eL(X(g1),Y(-Rg),X(g1),y1+6)+eL(X(g2),Y(-(ext?R:Rin)),X(g2),y2+6);
+ b+=eL(X(0),Y(ext?-Rout:-Rg+r),X(0),y2+6)+eL(X(g1),Y(-vR),X(g1),y1+6)+eL(X(g2),Y(-vT),X(g2),y2+6);
  b+=`<line class="dl" x1="${r1(X(0))}" y1="${r1(y1)}" x2="${r1(X(g1))}" y2="${r1(y1)}" marker-start="url(#a${id})" marker-end="url(#a${id})"/><line class="dl" x1="${r1(X(0))}" y1="${r1(y2)}" x2="${r1(X(g2))}" y2="${r1(y2)}" marker-start="url(#a${id})" marker-end="url(#a${id})"/>`+tX(X(0)-8,y1+4,'g₁ min '+F(g1,2),'end')+tX(X(g2)+8,y2+4,'g₂ max '+F(g2,2),'start');
- [1,-1].forEach(sg=>{const m=ext?arc(r,Rg+r,180,270)[5]:arc(r,Rg-r,180,90)[5],mx=X(m[0]),my=Y(sg*m[1]);
-  const tx=mx+(ext?34:30),ty=ext?Y(sg*(Rg+(Rout-Rg)*0.72))+4:Y(sg*Rin*0.5)+4;b+=lead(mx,my,tx,ty,'r '+F(r,2))});
- const cx=X(g1),cy=Y(Rg),sg=ext?-1:1,ang=Math.atan2(Math.abs(Y(ext?R:Rin)-cy),X(g2)-cx),rho=Math.max(60,(X(g2)-cx)*1.6),L=rho+30;
- const ex=cx+L*Math.cos(ang),ey=cy+sg*L*Math.sin(ang),p0=[cx+rho,cy],p1=[cx+rho*Math.cos(ang),cy+sg*rho*Math.sin(ang)];
- b+=`<line class="dl" style="stroke-width:.7" x1="${r1(X(g2))}" y1="${r1(Y(ext?R:Rin))}" x2="${r1(ex)}" y2="${r1(ey)}"/><line class="dl" style="stroke-width:.7" x1="${r1(cx)}" y1="${r1(cy)}" x2="${r1(cx+rho+12)}" y2="${r1(cy)}"/>`;
+ const m1=ext?arcC(r,Rg+r,180,270)[5]:arcC(r,Rg-r,180,90)[5],m2=ext?arcC(xf-tb,Rg+r,270,270+bd)[5]:arcC(xf-tb,Rg-r,90,90-bd)[5];
+ if(ext){b+=lead(X(m1[0]),Y(m1[1]),X(m1[0])+30,Y(Rg+(Rout-Rg)*0.75)+4,'r '+F(r,2))+lead(X(m2[0]),Y(-m2[1]),X(m2[0])+34,Y(-(Rg+(Rout-Rg)*0.75))+4,'r '+F(r,2))}
+ else{b+=lead(X(m1[0]),Y(m1[1]),X(m1[0])+30,Y(Rin*0.5)+4,'r '+F(r,2))+lead(X(m2[0]),Y(-m2[1]),X(m2[0])+30,Y(-Rin*0.45)+4,'r '+F(r,2))}
+ const cx=X(g2),cy=Y(vT),sg=ext?-1:1,rho=Math.max(56,(X(g2)-X(g1))*1.8),L=rho+28;
+ const ex=cx+L*Math.cos(beta),ey=cy+sg*L*Math.sin(beta),p0=[cx+rho,cy],p1=[cx+rho*Math.cos(beta),cy+sg*rho*Math.sin(beta)];
+ b+=`<line class="dl" style="stroke-width:.7" x1="${r1(cx)}" y1="${r1(cy)}" x2="${r1(ex)}" y2="${r1(ey)}"/>`;
  b+=`<path class="dl" fill="none" d="M${r1(p0[0])},${r1(p0[1])} A${r1(rho)},${r1(rho)} 0 0 ${ext?0:1} ${r1(p1[0])},${r1(p1[1])}" marker-start="url(#a${id})" marker-end="url(#a${id})"/>`;
  b+=tX(ex+4,ey+(ext?-2:12),'30° min.','start');
- b+=tX(X(g2)+8,ext?Y(R*0.5)+4:Y(-Rin*0.5)+4,nm,'start','sm');
+ b+=tX(X(g2)+8,ext?Y(R*0.5)+4:Y(0)+17,nm,'start','sm');
  return SV(id,W,H,b)}
 function d76opts(){const ext=$('d-t').value==='E';$('d-g').innerHTML=ext?'<option value="0">A – normale</option><option value="1">B – corta (utensile speciale)</option>':'<option value="0">C – normale</option><option value="1">D – corta</option>';
  $('d-P').innerHTML=L.D76.E.map(r=>`<option value="${r[0]}">${F(r[0],r[0]%1?2:0).replace(/(,\d)0$/,'$1')}</option>`).join('');setP()}
