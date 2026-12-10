@@ -82,7 +82,7 @@ tr.hl td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .drw{display:block;width:100%;min-width:500px;height:auto;margin-top:18px;color:var(--ink);font:13px Geist,system-ui,sans-serif}
 .drw text{fill:currentColor}.drw .lab{font:500 13px "Geist Mono",monospace}.drw .sm{font-size:12px;fill:var(--mut)}
 .drw .dl{stroke:currentColor;stroke-width:1}.drw .el{stroke:var(--mut);stroke-width:.8;stroke-dasharray:4 3}.drw .el.acc{stroke:var(--acc)}
-.drw .pr{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.drw .mat{fill:color-mix(in srgb,var(--mut) 22%,var(--card))}
+.drw .pr{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.drw .mat{fill:color-mix(in srgb,var(--mut) 22%,var(--card))}.drw .matn{fill:color-mix(in srgb,var(--acc) 22%,var(--card))}
 .drw .ring{fill:var(--acc);opacity:.9}
 .drw{background:light-dark(#fff,#171a18);border:1px solid var(--line);border-radius:8px;box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
 </style>
@@ -171,11 +171,13 @@ tr.hl td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 <label for="f-fam">Tipo di filettatura</label>
 <select id="f-fam"></select>
 <div id="f-lw"><label for="f-s">Misura</label><select id="f-s"></select></div>
+<label for="f-pv">Profilo da mostrare</label>
+<select id="f-pv"><option value="v">Vite (filetto maschio)</option><option value="n">Madrevite (filetto femmina)</option><option value="a">Accoppiamento vite + madrevite</option></select>
 <div class="row" id="f-cw">
 <div><label for="f-D">Diametro D (mm)</label><input id="f-D" inputmode="decimal" value="10"></div>
 <div><label for="f-P">Passo P (mm)</label><input id="f-P" inputmode="decimal" value="1,5"></div>
 </div>
-<p class="note">Prefori dalla tua tabella Ghezzi ILIX (ed. 2018); diametri medi 6H dalla tabella UNI 4535; profilo Whitworth da UNI 2709, trapezoidale da ISO 2904.</p>
+<p class="note">Prefori (a taglio e a rullare) dalla tua tabella Ghezzi ILIX ed. 2018; D₂ 6H dalla tabella UNI 4535; profili da ISO 68-1 (metrico), UNI 2709 (Whitworth) e ISO 2904 (trapezoidale).</p>
 </div>
 <div class="pane" id="f-out"></div>
 </div>
@@ -407,15 +409,19 @@ const eL=(x1,y1,x2,y2)=>`<line class="el" x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1
 const tX=(x,y,t,a='middle',c='')=>`<text x="${r1(x)}" y="${r1(y)}" text-anchor="${a}"${c?` class="${c}"`:''}>${t}</text>`;
 const lead=(x1,y1,x2,y2,t)=>`<line class="dl" x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}"/><circle cx="${r1(x1)}" cy="${r1(y1)}" r="2" fill="currentColor"/>${tX(x2+(x2>=x1?4:-4),y2+4,t,x2>=x1?'start':'end')}`;
 /* profilo filetto: o={P,a,uR,uP,lines:[[nome,u,val]],extra} con u = profondità dalla cresta (mm) */
-function thrSvg(id,o){const W=640,dx=95,span=2.5*o.P,s=340/span,top=46,Y=u=>top+u*s,X=x=>dx+x*s,tn=Math.tan(o.a*Math.PI/360);
- const hw=u=>o.P/4+(u-o.uP)*tn,c=Math.max(0,hw(0)),g=Math.max(0,o.P/2-hw(o.uR)),base=o.uR+0.35*o.P,P=o.P;
- const p=[[X(-P),Y(base)]];for(let k=-1;k<=3;k++){const xc=k*P;p.push([X(xc-c),Y(0)],[X(xc+c),Y(0)],[X(xc+P/2-g),Y(o.uR)],[X(xc+P/2+g),Y(o.uR)])}p.push([X(3.5*P),Y(base)]);
- const H=Y(base)+30;let b=`<clipPath id="c${id}"><rect x="${dx}" y="0" width="${r1(span*s)}" height="${r1(H)}"/></clipPath><g clip-path="url(#c${id})"><polygon class="mat" points="${pts(p)}"/><polyline class="pr" points="${pts(p.slice(1,-1))}"/></g>`;
- o.lines.slice().sort((p,q)=>p[1]-q[1]).forEach((l,i)=>{const yy=Y(l[1]);b+=eL(dx,yy,X(span)+8+(i%2)*78,yy)+tX(X(span)+12+(i%2)*78,yy+4,l[0],'start','lab')});
- b+=eL(X(P),Y(0),X(P),top-24)+eL(X(2*P),Y(0),X(2*P),top-24)+dH(id,X(P),X(2*P),top-18,'P = '+F(P,P%1?2:0));
- b+=dV(id,dx-30,Y(0),Y(o.uR),o.hname||'h₃',true)+eL(dx-36,Y(o.uR),dx,Y(o.uR))+eL(dx-36,Y(0),dx,Y(0));
- b+=tX(X(1.5*P),Y(o.uR*0.42)+4,F(o.a,0)+'°');
- if(o.extra)b+=o.extra(X,Y);
+function thrSvg(id,o){const W=640,dx=125,P=o.P,span=2.5*P,s=320/span,tn=Math.tan(o.a*Math.PI/360),hw=u=>P/4+(u-o.uP)*tn;
+ const prof=(uT,uB)=>{const c=Math.max(0,hw(uT)),g=Math.max(0,P/2-hw(uB)),q=[];for(let k=-1;k<=3;k++){const xc=k*P;q.push([xc-c,uT],[xc+c,uT],[xc+P/2-g,uB],[xc+P/2+g,uB])}return q};
+ const us=[0,...(o.v?[o.v[0],o.v[1]]:[]),...(o.n?[o.n[0],o.n[1]]:[])],uMin=Math.min(...us)-0.38*P,uMax=Math.max(...us)+0.38*P,top=58,Y=u=>top+(u-uMin)*s,X=x=>dx+x*s,H=Y(uMax)+30;
+ let b=`<clipPath id="c${id}"><rect x="${dx}" y="0" width="${r1(span*s)}" height="${r1(H)}"/></clipPath><g clip-path="url(#c${id})">`;
+ const poly=(q,ub)=>{const pp=q.map(z=>[X(z[0]),Y(z[1])]);return [[X(-P),Y(ub)],...pp,[X(3.5*P),Y(ub)]]};
+ if(o.n){const q=prof(o.n[0],o.n[1]),pp=poly(q,uMin);b+=`<polygon class="matn" points="${pts(pp)}"/><polyline class="pr" points="${pts(pp.slice(1,-1))}"/>`}
+ if(o.v){const q=prof(o.v[0],o.v[1]),pp=poly(q,uMax);b+=`<polygon class="mat" points="${pts(pp)}"/><polyline class="pr" points="${pts(pp.slice(1,-1))}"/>`}
+ b+='</g>';
+ if(o.v&&!o.n)b+=tX(X(1.5*P),Y(uMin)+18,'aria','middle','sm')+tX(X(1.5*P),Y(uMax)-8,'vite','middle','sm');
+ if(o.n&&!o.v)b+=tX(X(P),Y(uMax)-8,'aria','middle','sm')+tX(X(P),Y(uMin)+18,'madrevite','middle','sm');
+ o.lines.slice().sort((p,q)=>p[1]-q[1]).forEach((l,i)=>{const yy=Y(l[1]);b+=eL(dx,yy,X(span)+8+(i%2)*82,yy)+tX(X(span)+12+(i%2)*82,yy+4,l[0],'start','lab')});
+ b+=eL(X(P),Y(0),X(P),top-30)+eL(X(2*P),Y(0),X(2*P),top-30)+dH(id,X(P),X(2*P),top-24,'P = '+F(P,P%1?2:0))+tX(dx,top-30,'profilo '+F(o.a,0)+'°','start','sm');
+ (o.dims||[]).forEach((d,i)=>{const x=dx-22-i*40;b+=eL(x-6,Y(d[1]),dx,Y(d[1]))+eL(x-6,Y(d[2]),dx,Y(d[2]))+dV(id,x,Y(d[1]),Y(d[2]),d[0],true)});
  return SV(id,W,H,b)}
 
 /* FILETTI */
@@ -443,25 +449,33 @@ function fil(){const f=$('f-fam').value,o=$('f-out');let name,P,tpi=null,drill,d
  else{const t=fam[f],r=t[3][+$('f-s').value||0];kind=KIND[f];name=r[0];drill=r[2];
   if(t[2]==='p'){P=r[1];d=metr(r[0])}else{tpi=r[1];P=25.4/tpi;d=inch(r[0])}
   if(ROLL[f]){const rr=fam[ROLL[f]][3].find(x=>x[0]===r[0]&&x[1]===r[1]);roll=rr?rr[2]:null}}
- const kv=(l,v)=>`<div><span class="lbl">${l}</span><b>${v}</b></div>`,mm=(x,n=3)=>F(x,n);
- let h=`<div class="lbl">Punta per il preforo · ${name}</div><div class="big">Ø ${F(drill,2)}</div><div class="kv">`,svg='';
+ const kv=(l,v)=>`<div><span class="lbl">${l}</span><b>${v}</b></div>`,mm=(x,n=3)=>F(x,n),pv=$('f-pv').value,V=pv!=='n',N=pv!=='v';
+ let h=`<div class="lbl">Punta per il preforo della madrevite · ${name}</div><div class="big">Ø ${F(drill,2)}</div><div class="kv">`,svg='',hv='',hn='';
  h+=kv('Passo',tpi?`${F(P,3)} mm`:`${F(P,P%1?2:0)} mm`)+(tpi?kv('Filetti per pollice',F(tpi,tpi%1?1:0)):'');
  if(roll)h+=kv('Preforo maschio a rullare','Ø '+F(roll,2));
- if(kind==='m60'||kind==='u60'){const d2=d-0.64952*P,d3=d-1.22687*P,D1=d-1.08253*P;
-  h+=kv('Ø nominale d = D',mm(d))+kv('Ø medio d₂ = D₂',mm(d2))+kv('Ø nocciolo vite d₃',mm(d3))+kv('Ø nocciolo madrevite D₁',mm(D1))+kv('Profondità vite h₃',mm(0.61343*P))+kv('Profondità madrevite H₁',mm(0.54127*P))+kv('Raggio fondo vite r',mm(0.14434*P));
-  if(f==='M'&&TD2[d])h+=kv('D₂ madrevite 6H (min – max)',`${mm(d2)} – ${mm(d2+TD2[d]/1000)}`);
-  svg=thrSvg('th',{P,a:60,uR:(d-d3)/2,uP:(d-d2)/2,lines:[['d',0],['D₁',(d-D1)/2],['d₂',(d-d2)/2],['d₃',(d-d3)/2]]})}
- if(kind==='w55'){h+=kv('Ø esterno d',mm(d))+kv('Ø medio dm',mm(d-0.64033*P))+kv('Ø nocciolo dn',mm(d-1.28066*P))+kv('Profondità f',mm(0.64033*P))+kv('Raggio r',mm(0.13733*P));
-  svg=thrSvg('th',{P,a:55,uR:0.64033*P,uP:0.320165*P,hname:'f',lines:[['d',0],['dm',0.320165*P],['dn',0.64033*P]]})}
- if(kind==='g55'){h+=kv('Profondità filetto h',mm(0.64033*P))+kv('Raggio r',mm(0.13733*P))+kv('Profilo','55° Whitworth'+(f==='Rc'?', conico 1:16':''));
-  svg=thrSvg('th',{P,a:55,uR:0.64033*P,uP:0.320165*P,hname:'h',lines:[['esterno',0],['medio',0.320165*P],['nocciolo',0.64033*P]]})}
- if(kind==='npt')h+=kv('Profilo','60°, conico 1:16')+kv('Profondità h ≈ 0,8 P',mm(0.8*P));
+ h+='</div>';
+ const lab=(a,b)=>V&&N?a+' = '+b:V?a:b;
+ if(kind==='m60'||kind==='u60'){const d2=d-0.64952*P,d3=d-1.22687*P,D1=d-1.08253*P,h3=0.61343*P,H1=0.54127*P;
+  hv=kv('Ø esterno d',mm(d))+kv('Ø medio d₂',mm(d2))+kv('Ø nocciolo d₃',mm(d3))+kv('Profondità h₃',mm(h3))+kv('Raggio di fondo r',mm(0.14434*P));
+  hn=kv('Ø esterno D',mm(d))+kv('Ø medio D₂',mm(d2))+kv('Ø nocciolo D₁',mm(D1))+kv('Profondità H₁',mm(H1))+(f==='M'&&TD2[d]?kv('D₂ 6H (min – max)',`${mm(d2)} – ${mm(d2+TD2[d]/1000)}`):'');
+  const ln=[[lab('d','D'),0],[lab('d₂','D₂'),(d-d2)/2]];if(V)ln.push(['d₃',h3]);if(N)ln.push(['D₁',H1]);
+  svg=thrSvg('th',{P,a:60,uP:(d-d2)/2,v:V?[0,h3]:null,n:N?[0,H1]:null,lines:ln,dims:[...(V?[['h₃',0,h3]]:[]),...(N?[['H₁',0,H1]]:[])]})}
+ if(kind==='w55'||kind==='g55'){const hh=0.64033*P,w=kind==='w55';
+  hv=(w?kv('Ø esterno d',mm(d))+kv('Ø medio d₂',mm(d-hh))+kv('Ø nocciolo d₁',mm(d-2*hh)):'')+kv('Profondità h',mm(hh))+kv('Raggio r',mm(0.13733*P));
+  hn=(w?kv('Ø esterno D',mm(d))+kv('Ø medio D₂',mm(d-hh))+kv('Ø nocciolo D₁',mm(d-2*hh)):'')+kv('Profondità h',mm(hh))+kv('Profilo','55°'+(f==='Rc'?', conico 1:16':''));
+  const ln=w?[[lab('d','D'),0],[lab('d₂','D₂'),hh/2],[lab('d₁','D₁'),hh]]:[['esterno',0],['medio',hh/2],['nocciolo',hh]];
+  svg=thrSvg('th',{P,a:55,uP:hh/2,v:V?[0,hh]:null,n:N?[0,hh]:null,lines:ln,dims:[['h',0,hh]]})}
+ if(kind==='npt'){hv=kv('Profilo','60°, conico 1:16')+kv('Profondità h ≈ 0,8 P',mm(0.8*P));hn=hv}
  if(kind==='tr'){const t=trp(P),ac=t[1],h3=.5*P+ac;
-  h+=kv('Ø medio d₂ = D₂',mm(d-.5*P,2))+kv('Ø nocciolo vite d₃',mm(d-2*h3,2))+kv('Ø nocciolo madrevite D₁',mm(d-P,2))+kv('Ø esterno madrevite D₄',mm(d+2*ac,2))+kv('Profondità h₃ = H₄',mm(h3,2))+kv('Altezza portante H₁',mm(.5*P,2))+kv('Gioco di cresta a<sub>c</sub>',mm(ac,2))+kv('Raggi R₁ / R₂ max',F(t[2],2)+' / '+F(t[3],2));
-  svg=thrSvg('th',{P,a:30,uR:h3,uP:P/4,lines:[['d',0],['D₁',P/2],['d₂',P/4],['d₃',h3],['D₄',-ac]],extra:(X,Y)=>`<line class="el acc" x1="${X(0)}" y1="${r1(Y(-ac))}" x2="${X(2.5*P)}" y2="${r1(Y(-ac))}"/>`})}
- h+='</div>'+svg+'<p class="note">'+(dnote?dnote+' ':'')+({m60:'Preforo per maschiatura a taglio dalla tabella Ghezzi. Profilo ISO 60°: d₂ = d − 0,64952 P, d₃ = d − 1,22687 P, D₁ = d − 1,08253 P.',u60:'Filettatura americana a profilo 60°: stesse formule ISO, con P = 25,4 / filetti per pollice.',w55:'Formule UNI 2709: dm = d − 0,64033 P, dn = d − 1,28066 P. Creste e fondi sono raccordati con r: nel disegno sono semplificati.',g55:'Profilo Whitworth 55° (UNI 2709). Per i tubi il diametro nominale in pollici non è il diametro esterno.',npt:'Filetto conico: il preforo è per foro cilindrico; con alesatore conico si riduce lo sforzo sul maschio.',tr:'Profilo trapezoidale ISO 2904 a 30°: H₁ = 0,5 P, h₃ = H₄ = 0,5 P + a<sub>c</sub>, d₂ = d − 0,5 P, d₃ = d − 2 h₃, D₁ = d − P, D₄ = d + 2 a<sub>c</sub>. a<sub>c</sub>, R₁ e R₂ dalla tabella 1 (P fino a 44).',eg:'Foro per l\'inserto filettato riportato (tipo Helicoil), non per la vite.',pg:'Filettatura per tubi di protezione elettrici DIN 40430, profilo 80°.'})[kind]+(svg?' Disegno in scala, profilo della vite.':'')+'</p>';
+  hv=kv('Ø esterno d',mm(d,2))+kv('Ø medio d₂',mm(d-.5*P,2))+kv('Ø nocciolo d₃',mm(d-2*h3,2))+kv('Profondità h₃',mm(h3,2))+kv('Raggio di fondo R₂ max',F(t[3],2));
+  hn=kv('Ø esterno D₄',mm(d+2*ac,2))+kv('Ø medio D₂',mm(d-.5*P,2))+kv('Ø nocciolo D₁',mm(d-P,2))+kv('Profondità H₄',mm(h3,2))+kv('Raggio di fondo R₂ max',F(t[3],2));
+  const ln=[[lab('d₂','D₂'),P/4]];if(V)ln.push(['d',0],['d₃',h3]);if(N)ln.push(['D₄',-ac],['D₁',P/2]);
+  svg=thrSvg('th',{P,a:30,uP:P/4,v:V?[0,h3]:null,n:N?[-ac,P/2]:null,lines:ln,dims:[...(V?[['h₃',0,h3]]:[]),...(N?[['H₄',-ac,P/2]]:[])]})+(V&&N?'':'');
+  hv+=kv('Gioco di cresta a<sub>c</sub>',mm(ac,2));hn+=kv('Altezza portante H₁',mm(.5*P,2))}
+ if(hv||hn)h+=(V?`<h3>Vite (filetto maschio)</h3><div class="kv">${hv}</div>`:'')+(N?`<h3>Madrevite (filetto femmina)</h3><div class="kv">${hn}</div>`:'');
+ h+=svg+'<p class="note">'+(dnote?dnote+' ':'')+({m60:'Preforo per maschiatura a taglio dalla tabella Ghezzi. Profilo base ISO 68-1 a 60°: d₂ = D₂ = d − 0,64952 P, d₃ = d − 1,22687 P, D₁ = d − 1,08253 P. D₂ 6H dalla tabella UNI 4535.',u60:'Filettatura americana a profilo 60°: stesse formule ISO, con P = 25,4 / filetti per pollice.',w55:'Formule UNI 2709 a 55°: d₂ = d − 0,64033 P, d₁ = d − 1,28066 P. Creste e fondi sono raccordati con r: nel disegno sono semplificati.',g55:'Profilo Whitworth 55° (UNI 2709). Per i tubi il diametro nominale in pollici non è il diametro esterno.',npt:'Filetto conico: il preforo è per foro cilindrico; con alesatore conico si riduce lo sforzo sul maschio.',tr:'Profilo trapezoidale ISO 2904 a 30°: H₁ = 0,5 P, h₃ = H₄ = 0,5 P + a<sub>c</sub>, d₂ = D₂ = d − 0,5 P, d₃ = d − 2 h₃, D₁ = d − P, D₄ = d + 2 a<sub>c</sub>; a<sub>c</sub>, R₁ e R₂ dalla tabella 1.',eg:'Foro per l\'inserto filettato riportato (tipo Helicoil), non per la vite.',pg:'Filettatura per tubi di protezione elettrici DIN 40430, profilo 80°.'})[kind]+(svg?(V&&N?' Disegno in scala: vite in grigio, madrevite in verde.':V?' Disegno in scala del profilo della vite.':' Disegno in scala del profilo della madrevite.'):'')+'</p>';
  o.innerHTML=h}
-$('f-fam').onchange=flist;$('f-s').onchange=fil;['f-D','f-P'].forEach(i=>$(i).oninput=fil);flist();
+$('f-fam').onchange=flist;$('f-s').onchange=fil;$('f-pv').onchange=fil;['f-D','f-P'].forEach(i=>$(i).oninput=fil);flist();
 
 /* GOLE DIN 509 */
 const G9=[
@@ -632,7 +646,7 @@ try{if(window.claude&&claude.use)claude.use('desktop').then(async dt=>{if(!dt)re
 let DL=null;
 if(!(window.claude&&claude.use)){DL={save:({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'application/pdf'})),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return Promise.resolve({status:'saved'})}};document.body.classList.add('dl')}
 try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d;if(d)document.body.classList.add('dl')}).catch(()=>{})}catch(e){}
-const PCSS='text{fill:#111;font:13px Arial,Helvetica,sans-serif}.lab{font:600 13px "Courier New",monospace}.sm{font-size:12px;fill:#555}.dl{stroke:#111;stroke-width:1}.el{stroke:#777;stroke-width:.8;stroke-dasharray:4 3;fill:none}.el.acc{stroke:#4b8a2e}.pr{fill:none;stroke:#111;stroke-width:1.8;stroke-linejoin:round}.mat{fill:#dcdde0}.ring{fill:#65a346;opacity:.9}';
+const PCSS='text{fill:#111;font:13px Arial,Helvetica,sans-serif}.lab{font:600 13px "Courier New",monospace}.sm{font-size:12px;fill:#555}.dl{stroke:#111;stroke-width:1}.el{stroke:#777;stroke-width:.8;stroke-dasharray:4 3;fill:none}.el.acc{stroke:#4b8a2e}.pr{fill:none;stroke:#111;stroke-width:1.8;stroke-linejoin:round}.mat{fill:#dcdde0}.matn{fill:#d3e6c8}.ring{fill:#65a346;opacity:.9}';
 const lat=s=>String(s).replace(/[₀-₉]/g,c=>String(c.charCodeAt(0)-8320)).replace(/−/g,'-').replace(/[–—]/g,'-').replace(/≈/g,'~').replace(/′/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim().split('').map(c=>c.charCodeAt(0)<256?c:'?').join('');
 const pstr=s=>'('+lat(s).replace(/[\\()]/g,'\\$&')+')';
 function svgJpeg(svg){return new Promise((res,rej)=>{const vb=svg.viewBox.baseVal,k=4,W=Math.round(vb.width*k),H=Math.round(vb.height*k),c=svg.cloneNode(true);
