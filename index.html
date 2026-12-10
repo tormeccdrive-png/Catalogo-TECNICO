@@ -82,7 +82,7 @@ tr.hl td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .drw{display:block;width:100%;min-width:500px;height:auto;margin-top:18px;color:var(--ink);font:13px Geist,system-ui,sans-serif}
 .drw text{fill:currentColor}.drw .lab{font:500 13px "Geist Mono",monospace}.drw .sm{font-size:12px;fill:var(--mut)}
 .drw .dl{stroke:currentColor;stroke-width:1}.drw .el{stroke:var(--mut);stroke-width:.8;stroke-dasharray:4 3}.drw .el.acc{stroke:var(--acc)}
-.drw .pr{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.drw .mat{fill:color-mix(in srgb,var(--mut) 22%,var(--card))}.drw .matn{fill:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.drw .pr{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.drw .mat{fill:color-mix(in srgb,var(--mut) 22%,var(--card))}.drw .matn{fill:color-mix(in srgb,var(--acc) 22%,var(--card))}.drw .part{fill:light-dark(#eef0ee,#262a28)}.drw .th{stroke:currentColor;stroke-width:.7}.drw .ax{stroke:var(--mut);stroke-width:.9;stroke-dasharray:16 4 3 4;fill:none}
 .drw .ring{fill:var(--acc);opacity:.9}
 .drw{background:light-dark(#fff,#171a18);border:1px solid var(--line);border-radius:8px;box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
 </style>
@@ -523,23 +523,31 @@ function gole(){const d=num($('g-d').value),fo=$('g-f').value,st=$('g-s').value,
 /* DIN 76 */
 const coarse=d=>{const r=fam.M[3].find(r=>metr(r[0])===d);return r?r[1]:null};
 const tol13=(x,ext)=>{const i=L.ix(L.R,x);if(i<0)return'';const it=L.IT[ext&&x<=3?12:13][i]/1000;return ext?`0 / −${F(it,2)} (${x<=3?'h12':'h13'})`:`+${F(it,2)} / 0 (H13)`};
-function d76Svg(ext,P,t,g1,g2,r,names){const id='d7',th=ext?-0.61343*P:0.54127*P,ch=t/Math.tan(30*Math.PI/180),Lt=2.5*P,Hs=1.6*P,Db=t+1.1*P,Wm=Lt+g2+1.8*P;
- const s=Math.min(90,400/Wm),ox=70+Lt*s,up=Math.max(Hs,th,0.95*P),oy=ext?40+up*s:40+Db*s,X=x=>ox+x*s,Yv=u=>ext?oy-u*s:oy+u*s,W=640;
- const oyB=ext?oy+(Db+0.2*P)*s:oy+up*s;
- const p=[];for(let k=Math.round(Lt/(P/2));k>=0;k--)p.push([X(-k*P/2),Yv(k%2?th:0)]);
- if(Math.abs(p[p.length-1][1]-Yv(0))>0.1)p.push([X(0),Yv(0)]);
- const bot=g2-r;p.push([X(Math.min(ch,bot)),Yv(-t)],[X(bot),Yv(-t)]);
- const arc=`A${r*s},${r*s} 0 0 ${ext?0:1} ${X(g2)},${Yv(-t+r)}`;
- let line=`M${pts([p[0]]).replace(',',' ')} `+p.slice(1).map(q=>`L${r1(q[0])},${r1(q[1])}`).join(' ')+` ${arc} L${X(g2)},${Yv(Hs)} L${X(g2+1.8*P)},${Yv(Hs)}`;
- const mat=line+` L${X(g2+1.8*P)},${Yv(-Db)} L${X(-Lt)},${Yv(-Db)} Z`;
- let b=`<path class="mat" d="${mat}"/><path class="pr" d="${line}"/>`;
- const ya=Yv(0.75*P),yb=Yv(-t-0.55*P);
- b+=eL(X(0),Yv(0),X(0),Yv(0.95*P))+dH(id,X(0),X(g2),ya,'g₂ max '+F(g2,2),ext);
- b+=eL(X(g2-g1),Yv(-t),X(g2-g1),Yv(-t-0.75*P))+eL(X(g2),Yv(-t+r),X(g2),Yv(-t-0.75*P))+dH(id,X(g2-g1),X(g2),yb,'g₁ min '+F(g1,2),!ext);
- const R=X(g2+1.8*P)+6;[[names[0],0],[names[1],-t],...(names[2]?[[names[2],th]]:[])].sort((a,c)=>a[1]-c[1]).forEach((n,i)=>{b+=eL(X(-Lt),Yv(n[1]),R+2+(i%2)*74,Yv(n[1]))+tX(R+6+(i%2)*74,Yv(n[1])+4,n[0],'start','lab')});
- const am=[X(g2)-r*s*0.29,Yv(-t+r*0.29)];b+=lead(am[0],am[1],X(g2)-r*s-40,Yv(ext?0.42*P:0.42*P),'r '+F(r,2));
- b+=tX(X(ch*0.55)+8,Yv(-t*0.15)+(ext?-6:14),'30°','start','sm');
- return SV(id,W,oyB+40,b)}
+function d76Svg(ext,P,t,g1,g2,r,names,d){const id='d7',R=d/2,T30=Math.tan(Math.PI/6),W=640,nm=names[3];
+ const arcPts=(cx,cy,a0,a1)=>{const q=[];for(let i=0;i<=10;i++){const a=(a0+(a1-a0)*i/10)*Math.PI/180;q.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return q};
+ let top,Rmax,thinR,h,x0=Math.max(4*P,3),ch,xs,xe,Rg,Rin,Rout,Rb;
+ if(ext){const R3=R-0.61343*P;Rg=R-t;h=R-R3;ch=t/T30;xs=x0+g2;xe=xs+2.5*P;Rout=R+1.6*P;thinR=R3;Rin=R;
+  top=[[0,R3],[h,R],[x0,R],[x0+Math.min(ch,g2-r),Rg],[xs-r,Rg],...arcPts(xs-r,Rg+r,270,360),[xs,Rout],[xe,Rout]];Rmax=Rout}
+ else{const R1=R-0.54127*P;Rg=R+t;h=R-R1;ch=(Rg-R1)/T30;xs=x0+g2;xe=xs+2.5*P;Rb=Math.max(R1-0.8*P,R1*0.6);Rout=Rg+1.8*P;thinR=R;Rin=R1;
+  top=[[0,R],[h,R1],[x0,R1],[x0+Math.min(ch,g2-r),Rg],[xs-r,Rg],...arcPts(xs-r,Rg-r,90,0),[xs,Rb],[xe,Rb]];Rmax=Rout}
+ const s=Math.min(480/xe,300/(2*Rmax),60),ox=110,oy=58+Rmax*s,X=x=>ox+x*s,Y=v=>oy-v*s,H=oy+Rmax*s+62;
+ const P2=a=>a.map(q=>r1(X(q[0]))+','+r1(Y(q[1]))).join(' '),mir=a=>a.map(q=>[q[0],-q[1]]);
+ let b=`<defs><pattern id="h${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#7d847f" stroke-width="1"/></pattern></defs>`;
+ if(ext){const out=[...top,...mir(top).reverse()];b+=`<polygon class="part" points="${P2(out)}"/><polygon class="pr" points="${P2(out)}"/>`;
+  b+=`<line class="pr" x1="${r1(X(h))}" y1="${r1(Y(R))}" x2="${r1(X(h))}" y2="${r1(Y(-R))}" style="stroke-width:1"/>`}
+ else{[1,-1].forEach(sg=>{const tp=sg>0?top:mir(top),poly=[...tp,[xe,sg*Rout],[0,sg*Rout]];b+=`<polygon class="part" points="${P2(poly)}"/><polygon points="${P2(poly)}" fill="url(#h${id})"/><polygon class="pr" points="${P2(poly)}"/>`})}
+ [1,-1].forEach(sg=>b+=`<line class="th" x1="${r1(X(h))}" y1="${r1(Y(sg*thinR))}" x2="${r1(X(x0))}" y2="${r1(Y(sg*thinR))}"/>`);
+ b+=`<line class="ax" x1="${r1(ox-18)}" y1="${r1(Y(0))}" x2="${r1(X(xe)+18)}" y2="${r1(Y(0))}"/>`;
+ const Rd=ext?R:R,xd=ox-44;b+=eL(X(ext?h:0)-4,Y(Rd),xd-6,Y(Rd))+eL(X(ext?h:0)-4,Y(-Rd),xd-6,Y(-Rd))+dV(id,xd,Y(Rd),Y(-Rd),names[0],true);
+ const xm=X((x0+Math.min(ch,g2-r)+xs-r)/2);b+=`<line class="dl" x1="${r1(xm)}" y1="${r1(Y(Rg))}" x2="${r1(xm)}" y2="${r1(Y(-Rg))}" marker-start="url(#a${id})" marker-end="url(#a${id})"/>`+tX(xm+7,Y(Rg*0.42)+4,names[1],'start');
+ const yT=Y(Rmax)-20,yB=Y(-Rmax)+20;
+ b+=eL(X(x0),Y(Rin),X(x0),yT-6)+eL(X(xs),Y(ext?Rout:Rg-r),X(xs),yT-6)+dH(id,X(x0),X(xs),yT,'g₂ max '+F(g2,2));
+ b+=eL(X(xs-g1),Y(-Rg),X(xs-g1),yB+6)+eL(X(xs),Y(ext?-Rout:-(Rg-r)),X(xs),yB+6)+dH(id,X(xs-g1),X(xs),yB,'g₁ min '+F(g1,2),false);
+ const am=ext?[xs-r+r*Math.cos(Math.PI*1.75),Rg+r+r*Math.sin(Math.PI*1.75)]:[xs-r+r*Math.cos(Math.PI/4),Rg-r+r*Math.sin(Math.PI/4)];
+ b+=ext?lead(X(am[0]),Y(am[1]),X(x0)+6,Y((R+Rout)/2),'r '+F(r,2)):lead(X(am[0]),Y(am[1]),X(x0)-8,Y(Rin*0.45),'r '+F(r,2));
+ b+=ext?tX(X(x0)-6,Y(-R)+17,'30°','end','sm'):tX(X(x0)-6,Y(Rin)+17,'30°','end','sm');
+ b+=tX(X(h)+8,ext?Y(R*0.5)+4:Y(0)-8,nm,'start','sm');
+ return SV(id,W,H,b)}
 function d76opts(){const ext=$('d-t').value==='E';$('d-g').innerHTML=ext?'<option value="0">A – normale</option><option value="1">B – corta (utensile speciale)</option>':'<option value="0">C – normale</option><option value="1">D – corta</option>';
  $('d-P').innerHTML=L.D76.E.map(r=>`<option value="${r[0]}">${F(r[0],r[0]%1?2:0).replace(/(,\d)0$/,'$1')}</option>`).join('');setP()}
 function setP(){const c=coarse(num($('d-d').value));if(c)$('d-P').value=String(c);d76()}
@@ -548,10 +556,10 @@ function d76(){const ext=$('d-t').value==='E',d=num($('d-d').value),P=num($('d-P
  const kv=(l,v)=>`<div><span class="lbl">${l}</span><b>${v}</b></div>`,nm=`M${F(d,d%1?1:0)}×${F(P,2).replace(/0$/,'')}`;let h;
  if(ext){const dg=d-r[6],g1=r[b?8:7],g2=r[b?10:9];h=`<div class="lbl">Ø fondo gola d<sub>g</sub> · gola ${b?'B':'A'} per ${nm}</div><div class="big">Ø ${F(dg,2)}</div><span class="num">tolleranza ${tol13(dg,true)}</span>
   <div class="kv">${kv('Larghezza g₁ min',F(g1,2))}${kv('Larghezza g₂ max',F(g2,2))}${kv('Raggio r ≈',F(r[11],2))}${kv('Uscita x₁ max (normale)',F(r[1],2))}${kv('Uscita x₂ max (corta)',F(r[2],2))}${kv('Distanza a₁ / a₂ max',F(r[3],2)+' / '+F(r[4],2))}${r[5]?kv('Distanza a₃ max (lunga)',F(r[5],2)):''}</div>`
-  +d76Svg(true,P,r[6]/2,g1,g2,r[11],['d '+F(d,d%1?1:0),'d<tspan baseline-shift="sub" font-size="10">g</tspan> '+F(dg,2),'d₃'])}
+  +d76Svg(true,P,r[6]/2,g1,g2,r[11],['Ø'+F(d,d%1?1:0),'Ø'+F(dg,2),'',nm],d)}
  else{const dg=d+r[4],g1=r[b?6:5],g2=r[b?8:7];h=`<div class="lbl">Ø fondo gola D<sub>g</sub> · gola ${b?'D':'C'} per ${nm}</div><div class="big">Ø ${F(dg,2)}</div><span class="num">tolleranza ${tol13(dg,false)}</span>
   <div class="kv">${kv('Larghezza g₁ min',F(g1,2))}${kv('Larghezza g₂ max',F(g2,2))}${kv('Raggio r ≈',F(r[9],2))}${kv('Uscita e₁ max (normale)',F(r[1],2))}${kv('Uscita e₂ max (corta)',F(r[2],2))}${kv('Uscita e₃ max (lunga)',F(r[3],2))}</div>`
-  +d76Svg(false,P,r[4]/2,g1,g2,r[9],['D '+F(d,d%1?1:0),'D<tspan baseline-shift="sub" font-size="10">g</tspan> '+F(dg,2),'D₁'])}
+  +d76Svg(false,P,r[4]/2,g1,g2,r[9],['Ø'+F(d,d%1?1:0),'Ø'+F(dg,2),'',nm],d)}
  o.innerHTML=h+`<p class="note">Disegno in scala (filetto schematico), ${ext?'vite con gola verso lo spallamento':'madrevite con gola verso il fondo o lo spallamento'}. ${ext?'Tipo A da usare se il disegno non dice altro; il tipo B solo se serve una gola corta e richiede utensili speciali.':'Tipo C da usare se il disegno non dice altro; il tipo D solo se serve una gola corta.'}</p>`}
 $('d-t').onchange=d76opts;$('d-d').oninput=setP;['d-P','d-g'].forEach(i=>$(i).onchange=d76);d76opts();
 
@@ -646,7 +654,7 @@ try{if(window.claude&&claude.use)claude.use('desktop').then(async dt=>{if(!dt)re
 let DL=null;
 if(!(window.claude&&claude.use)){DL={save:({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'application/pdf'})),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return Promise.resolve({status:'saved'})}};document.body.classList.add('dl')}
 try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d;if(d)document.body.classList.add('dl')}).catch(()=>{})}catch(e){}
-const PCSS='text{fill:#111;font:13px Arial,Helvetica,sans-serif}.lab{font:600 13px "Courier New",monospace}.sm{font-size:12px;fill:#555}.dl{stroke:#111;stroke-width:1}.el{stroke:#777;stroke-width:.8;stroke-dasharray:4 3;fill:none}.el.acc{stroke:#4b8a2e}.pr{fill:none;stroke:#111;stroke-width:1.8;stroke-linejoin:round}.mat{fill:#dcdde0}.matn{fill:#d3e6c8}.ring{fill:#65a346;opacity:.9}';
+const PCSS='text{fill:#111;font:13px Arial,Helvetica,sans-serif}.lab{font:600 13px "Courier New",monospace}.sm{font-size:12px;fill:#555}.dl{stroke:#111;stroke-width:1}.el{stroke:#777;stroke-width:.8;stroke-dasharray:4 3;fill:none}.el.acc{stroke:#4b8a2e}.pr{fill:none;stroke:#111;stroke-width:1.8;stroke-linejoin:round}.mat{fill:#dcdde0}.matn{fill:#d3e6c8}.part{fill:#f1f2f1}.th{stroke:#111;stroke-width:.7}.ax{stroke:#666;stroke-width:.9;stroke-dasharray:16 4 3 4;fill:none}.ring{fill:#65a346;opacity:.9}';
 const lat=s=>String(s).replace(/[₀-₉]/g,c=>String(c.charCodeAt(0)-8320)).replace(/−/g,'-').replace(/[–—]/g,'-').replace(/≈/g,'~').replace(/′/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim().split('').map(c=>c.charCodeAt(0)<256?c:'?').join('');
 const pstr=s=>'('+lat(s).replace(/[\\()]/g,'\\$&')+')';
 function svgJpeg(svg){return new Promise((res,rej)=>{const vb=svg.viewBox.baseVal,k=4,W=Math.round(vb.width*k),H=Math.round(vb.height*k),c=svg.cloneNode(true);
