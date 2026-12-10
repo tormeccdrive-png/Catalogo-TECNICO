@@ -91,7 +91,7 @@ tr.hl td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 <h1>Calcolatori tecnici</h1>
 <p class="sub">Strumenti rapidi con i dati delle nostre tabelle e norme.</p></div><button id="inst" type="button" hidden>Installa come app</button></div>
 <nav id="tabs">
-<a href="#iso">Tolleranze ISO</a><a href="#generali">Tolleranze generali</a><a href="#filetti">Filettature</a><a href="#gole76">Gole filetti DIN 76</a><a href="#gole">Gole DIN 509</a><a href="#seeger">Seeger DIN 472</a><a href="#linguette">Linguette DIN 6885</a><a href="#peso">Peso grezzo</a><a href="#barre">Taglio barre</a><a href="#rugosita">Rugosità</a>
+<a href="#iso">Tolleranze ISO</a><a href="#generali">Tolleranze generali</a><a href="#filetti">Filettature</a><a href="#gole76">Gole filetti DIN 76</a><a href="#gole">Gole DIN 509</a><a href="#seeger">Seeger DIN 471/472</a><a href="#linguette">Linguette DIN 6885</a><a href="#peso">Peso grezzo</a><a href="#barre">Taglio barre</a><a href="#rugosita">Rugosità</a>
 </nav>
 </header>
 <main>
@@ -224,10 +224,14 @@ tr.hl td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 <section id="seeger" hidden>
 <div class="calc">
 <div class="pane">
-<h2>Anelli Seeger interni DIN 472</h2>
-<label for="s-d">Diametro del foro d₁ (mm)</label>
+<h2>Anelli Seeger DIN 471 / 472</h2>
+<label for="s-t">Montaggio</label>
+<select id="s-t"><option value="i">In un foro – anello interno DIN 472</option><option value="e">Su un albero – anello esterno DIN 471</option></select>
+<label for="s-d" id="s-dl">Diametro del foro d₁ (mm)</label>
 <input id="s-d" inputmode="decimal" value="40">
-<p class="note">Dati dal catalogo Garotti della tua cartella (d₁ 8–300 mm). Gli anelli esterni DIN 471 non sono nel file: se me lo passi, li aggiungo.</p>
+<p class="note" id="s-src"></p>
+<h3>Le quote dell'anello</h3>
+<p class="note" style="margin-top:0"><b>d₃</b>: diametro dell'anello libero, prima del montaggio (più grande del foro nel DIN 472, più piccolo dell'albero nel DIN 471: così l'anello resta in tensione nella gola).<br><b>b</b>: larghezza radiale della fascia nel punto più largo, opposto all'apertura.<br><b>a</b>: altezza radiale delle orecchie, dove si trovano i fori.<br><b>d₄</b>: diametro dei fori per la pinza.<br><b>s</b>: spessore dell'anello.</p>
 </div>
 <div class="pane" id="s-out"></div>
 </div>
@@ -585,25 +589,53 @@ function d76(){const ext=$('d-t').value==='E',d=num($('d-d').value),P=num($('d-P
 $('d-t').onchange=d76opts;$('d-d').oninput=setP;['d-P','d-g'].forEach(i=>$(i).onchange=d76);d76opts();
 
 /* SEEGER DIN 472 */
-function sgSvg(r){const id='sg',d1=r[0],s0=r[1],d2=r[6],m=r[7],n=r[8],tg=(d2-d1)/2,pr=Math.max(r[4]*0.6,tg*1.5),Hm=tg+Math.max(2,m*1.5),Wm=n+m+Math.max(3,m*3)+1.5;
- const s=Math.min(70,440/Wm),ox=60+1.5*s,oy=36+Hm*s,X=x=>ox+x*s,Y=v=>oy-v*s,W=640,xe=X(n+m+Math.max(3,m*3));
+const S471=[[3,0.4,2.7,1.9,0.8,1,2.8,0.5,0.3],[4,0.4,3.7,2.2,0.9,1,3.8,0.5,0.3],[5,0.6,4.7,2.5,1.1,1,4.8,0.7,0.3],[6,0.7,5.6,2.7,1.3,1.2,5.7,0.8,0.5],[7,0.8,6.5,3.1,1.4,1.2,6.7,0.9,0.5],[8,0.8,7.4,3.2,1.5,1.2,7.6,0.9,0.6],[9,1,8.4,3.3,1.7,1.2,8.6,1.1,0.6],[10,1,9.3,3.3,1.8,1.5,9.6,1.1,0.6],[11,1,10.2,3.3,1.8,1.5,10.5,1.1,0.8],[12,1,11,3.3,1.8,1.7,11.5,1.1,0.8],[13,1,11.9,3.4,2,1.7,12.4,1.1,0.9],[14,1,12.9,3.5,2.1,1.7,13.4,1.1,0.9],[15,1,13.8,3.6,2.2,1.7,14.3,1.1,1.1],[16,1,14.7,3.7,2.2,1.7,15.2,1.1,1.2],[17,1,15.7,3.8,2.3,1.7,16.2,1.1,1.2],[18,1.2,16.5,3.9,2.4,2,17,1.3,1.5],[19,1.2,17.5,3.9,2.5,2,18,1.3,1.5],[20,1.2,18.5,4,2.6,2,19,1.3,1.5],[21,1.2,19.5,4.1,2.7,2,20,1.3,1.5],[22,1.2,20.5,4.2,2.8,2,21,1.3,1.5],[23,1.2,21.5,4.3,2.9,2,22,1.3,1.5],[24,1.2,22.2,4.4,3,2,22.9,1.3,1.7],[25,1.2,23.2,4.4,3,2,23.9,1.3,1.7],[26,1.2,24.2,4.5,3.1,2,24.9,1.3,1.7],[27,1.2,24.9,4.6,3.1,2,25.6,1.3,2.1],[28,1.5,25.9,4.7,3.2,2,26.6,1.6,2.1],[29,1.5,26.9,4.8,3.4,2,27.6,1.6,2.1],[30,1.5,27.9,5,3.5,2,28.6,1.6,2.1],[31,1.5,28.6,5.1,3.5,2.5,29.3,1.6,2.6],[32,1.5,29.6,5.2,3.6,2.5,30.3,1.6,2.6],[33,1.5,30.5,5.2,3.7,2.5,31.3,1.6,2.6],[34,1.5,31.5,5.4,3.8,2.5,32.3,1.6,2.6],[35,1.5,32.2,5.6,3.9,2.5,33,1.6,3],[36,1.75,33.2,5.6,4,2.5,34,1.85,3],[37,1.75,34.2,5.7,4.1,2.5,35,1.85,3],[38,1.75,35.2,5.8,4.2,2.5,36,1.85,3],[39,1.75,36,5.9,4.3,2.5,37,1.85,3],[40,1.75,36.5,6,4.4,2.5,37.5,1.85,3.8],[41,1.75,37.5,6.2,4.5,2.5,38.5,1.85,3.8],[42,1.75,38.5,6.5,4.5,2.5,39.5,1.85,3.8],[44,1.75,40.5,6.6,4.6,2.5,41.5,1.85,3.8],[45,1.75,41.5,6.7,4.7,2.5,42.5,1.85,3.8],[46,1.75,42.5,6.74,4.8,2.5,43.5,1.85,3.8],[47,1.75,43.5,6.8,4.9,2.5,44.5,1.85,3.8],[48,1.75,44.5,6.9,5,2.5,45.5,1.85,3.8],[50,2,45.8,6.9,5.1,2.5,47,2.15,4.5],[52,2,47.8,7,5.2,2.5,49,2.15,4.5],[54,2,49.8,7.1,5.3,2.5,51,2.15,4.5],[55,2,50.8,7.2,5.4,2.5,52,2.15,4.5],[56,2,51.8,7.3,5.5,2.5,53,2.15,4.5],[57,2,52.8,7.3,5.5,2.5,54,2.15,4.5],[58,2,53.8,7.3,5.6,2.5,55,2.15,4.5],[60,2,55.8,7.4,5.8,2.5,57,2.15,4.5],[62,2,57.8,7.5,6,2.5,59,2.15,4.5],[63,2,58.8,7.6,6.2,2.5,60,2.15,4.5],[65,2.5,60.8,7.8,6.3,3,62,2.65,4.5],[67,2.5,62.5,7.9,6.4,3,64,2.65,4.5],[68,2.5,63.5,8,6.5,3,65,2.65,4.5],[70,2.5,65.5,8.1,6.6,3,67,2.65,4.5],[72,2.5,67.5,8.2,6.8,3,69,2.65,4.5],[75,2.5,70.5,8.4,7,3,72,2.65,4.5],[77,2.5,72.5,8.5,7.2,3,74,2.65,4.5],[78,2.5,73.5,8.6,7.3,3,75,2.65,4.5],[80,2.5,74.5,8.6,7.4,3,76.5,2.65,5.3],[82,2.5,76.5,8.7,7.6,3,78.5,2.65,5.3],[85,3,79.5,8.7,7.8,3.5,81.5,3.15,5.3],[87,3,81.5,8.8,7.9,3.5,83.5,3.15,5.3],[88,3,82.5,8.8,8,3.5,84.5,3.15,5.3],[90,3,84.5,8.8,8.2,3.5,86.5,3.15,5.3],[92,3,86.5,9,8.4,3.5,88.5,3.15,5.3],[95,3,89.5,9.4,8.6,3.5,91.5,3.15,5.3],[100,3,94.5,9.6,9,3.5,96.5,3.15,5.3]];
+function ringSvg(r,ext){const id='rg',D=Math.PI/180,d3=r[2],a=r[3],b=r[4],d4=r[5],b2=0.55*b;
+ const R0=d3/2,Rmax=ext?R0+Math.max(a,b):R0,s=125/Rmax,cx=230,cy=40+Rmax*s,X=x=>cx+x*s,Y=y=>cy-y*s,W=640,H=cy+Rmax*s+44;
+ const g=10,w=Math.max(20,(d4*2.2)/R0/D),pol=(rr,t)=>[rr*Math.cos(t*D),rr*Math.sin(t*D)];
+ const Re=ext?R0+(b+b2)/2:R0-(b+b2)/2,ce=ext?(b-b2)/2:(b2-b)/2,ecc=t=>{const sn=Math.sin(t*D),cs=Math.cos(t*D);return ce*sn+Math.sqrt(Re*Re-ce*ce*cs*cs)};
+ const rl=ext?R0+a:R0-a,P=[];const smp=(f,t0,t1,n=40)=>{for(let i=0;i<=n;i++){const t=t0+(t1-t0)*i/n;P.push(pol(f(t),t))}};
+ const t0=-90+g,t1=270-g;
+ smp(()=>R0,t0,t1,90);P.push(pol(rl,t1));smp(()=>rl,t1,t1-w,8);P.push(pol(ecc(t1-w),t1-w));smp(ecc,t1-w,t0+w,90);P.push(pol(rl,t0+w));smp(()=>rl,t0+w,t0,8);
+ const pts=P.map(p=>r1(X(p[0]))+','+r1(Y(p[1]))).join(' ');
+ let h=`<polygon class="ring" points="${pts}" style="opacity:.25"/><polygon class="pr" points="${pts}"/>`;
+ const rh=ext?R0+a/2:R0-a/2,hl=pol(rh,t1-w/2),hr=pol(rh,t0+w/2);
+ [hl,hr].forEach(c=>h+=`<circle class="pr" cx="${r1(X(c[0]))}" cy="${r1(Y(c[1]))}" r="${r1(d4/2*s)}" style="fill:var(--card)"/>`);
+ h+=`<line class="ax" x1="${r1(X(-Rmax)-12)}" y1="${r1(cy)}" x2="${r1(X(Rmax)+12)}" y2="${r1(cy)}"/><line class="ax" x1="${r1(cx)}" y1="${r1(Y(Rmax)-12)}" x2="${r1(cx)}" y2="${r1(Y(-Rmax)+12)}"/>`;
+ const yd=cy-(ext?0:0);h+=`<line class="dl" x1="${r1(X(-R0))}" y1="${r1(cy)}" x2="${r1(X(R0))}" y2="${r1(cy)}" marker-start="url(#a${id})" marker-end="url(#a${id})"/>`+tX(cx-R0*s*0.45,cy-7,'Ø d₃ = '+F(d3,1));
+ const yIn=ext?R0:R0-b,yOut=ext?R0+b:R0,xb=X(Rmax)+26;
+ h+=eL(cx+4,Y(yOut),xb+6,Y(yOut))+eL(cx+4,Y(yIn),xb+6,Y(yIn))+`<line class="dl" x1="${r1(xb)}" y1="${r1(Y(yOut)-22)}" x2="${r1(xb)}" y2="${r1(Y(yOut))}" marker-end="url(#a${id})"/><line class="dl" x1="${r1(xb)}" y1="${r1(Y(yIn)+22)}" x2="${r1(xb)}" y2="${r1(Y(yIn))}" marker-end="url(#a${id})"/>`+tX(xb+8,(Y(yOut)+Y(yIn))/2+4,'b = '+F(b,1),'start');
+ const ta=t1-w/2,pa=pol(ext?R0:R0,ta),pb=pol(rl,ta),nx=Math.cos((ta+90)*D),ny=Math.sin((ta+90)*D),off=-44/s;
+ const A=[pa[0]+nx*off,pa[1]+ny*off],B=[pb[0]+nx*off,pb[1]+ny*off];
+ h+=eL(X(pa[0]),Y(pa[1]),X(A[0]+nx*off*0.25),Y(A[1]+ny*off*0.25))+eL(X(pb[0]),Y(pb[1]),X(B[0]+nx*off*0.25),Y(B[1]+ny*off*0.25))+`<line class="dl" x1="${r1(X(A[0]))}" y1="${r1(Y(A[1]))}" x2="${r1(X(B[0]))}" y2="${r1(Y(B[1]))}" marker-start="url(#a${id})" marker-end="url(#a${id})"/>`+tX(Math.min(X(A[0]),X(B[0]))-10,(Y(A[1])+Y(B[1]))/2+4,'a = '+F(a,1),'end');
+ h+=lead(X(hr[0])+d4/2*s*0.7,Y(hr[1])+d4/2*s*0.7,X(hr[0])+60,Y(-Rmax)+18,'Ø d₄ = '+F(d4,1));
+ h+=tX(X(Rmax)+26,Y(-Rmax*0.55),ext?'anello esterno':'anello interno','start','sm');
+ return SV(id,W,H,h)}
+function sgSvg(r,ext){const id='sg',d1=r[0],s0=r[1],d2=r[6],m=r[7],n=r[8],tg=Math.abs(d2-d1)/2,pr=Math.max(r[4]*0.6,tg*1.5),Hm=tg+Math.max(2,m*1.5),Wm=n+m+Math.max(3,m*3)+1.5;
+ const s=Math.min(70,440/Wm),air=pr+2.4,ox=60+1.5*s,oy=ext?36+air*s+10:36+Hm*s,X=x=>ox+x*s,Y=v=>ext?oy+v*s:oy-v*s,W=640,xe=X(n+m+Math.max(3,m*3));
  const prof=`M${X(0)},${Y(Hm)} L${X(0)},${Y(0)} L${X(n)},${Y(0)} L${X(n)},${Y(tg)} L${X(n+m)},${Y(tg)} L${X(n+m)},${Y(0)} L${xe},${Y(0)}`;
  let b=`<path class="mat" d="${prof} L${xe},${Y(Hm)} Z"/><path class="pr" d="${prof}"/>`;
- b+=`<rect class="ring" x="${r1(X(n))}" y="${r1(Y(tg))}" width="${r1(s0*s)}" height="${r1((tg+pr)*s)}"/>`;
- const y1=Y(-pr-1.1),y2=Y(-pr-2.4);
- b+=eL(X(0),Y(0),X(0),y1-6)+eL(X(n),Y(0),X(n),y2-6)+eL(X(n+m),Y(0),X(n+m),y1-6)+eL(X(n+s0),Y(-pr),X(n+s0),y2-6);
- b+=dH(id,X(0),X(n),y1,'n '+F(n,1),false)+dH(id,X(n),X(n+m),y1,'m '+F(m,2),false)+dH(id,X(n),X(n+s0),y2,'s '+F(s0,2),false);
- b+=eL(X(n+m),Y(tg),xe+10,Y(tg))+eL(xe,Y(0),xe+10,Y(0))+tX(xe+14,Y(tg)+4,'d₂ '+F(d2,1),'start','lab')+tX(xe+14,Y(0)+(tg*s<16?18:4),'d₁ '+F(d1,0),'start','lab');
- b+=tX(X(-0.7),Y(Hm*0.55),'corpo','end','sm')+tX(X(n+s0/2),Y(-pr)+16,'anello','middle','sm');
- return SV(id,W,Math.max(y2+30,Y(-pr)+40),b)}
-function seeg(){const d=num($('s-d').value),R=L.S472,o=$('s-out');if(!(d>0)){o.innerHTML='<p class="err">Inserisci il diametro del foro.</p>';return}
+ const yt=Math.min(Y(tg),Y(-pr)),hh=(tg+pr)*s;b+=`<rect class="ring" x="${r1(X(n))}" y="${r1(yt)}" width="${r1(s0*s)}" height="${r1(hh)}"/>`;
+ const y1=Y(-pr-1.1),y2=Y(-pr-2.4),up=ext;
+ b+=eL(X(0),Y(0),X(0),y1+(ext?-6:6)*-1)+eL(X(n),Y(0),X(n),y2-(ext?-6:6))+eL(X(n+m),Y(0),X(n+m),y1-(ext?-6:6))+eL(X(n+s0),Y(-pr),X(n+s0),y2-(ext?-6:6));
+ b+=dH(id,X(0),X(n),y1,'n '+F(n,1),up)+dH(id,X(n),X(n+m),y1,'m '+F(m,2),up)+dH(id,X(n),X(n+s0),y2,'s '+F(s0,2),up);
+ b+=eL(X(n+m),Y(tg),xe+10,Y(tg))+eL(xe,Y(0),xe+10,Y(0))+tX(xe+14,Y(tg)+4,'Ø d₂ '+F(d2,1),'start','lab')+tX(xe+14,Y(0)+(tg*s<16?(ext?-10:18):4),'Ø d₁ '+F(d1,0),'start','lab');
+ b+=tX(X(-0.7),Y(Hm*0.55),ext?'albero':'corpo','end','sm')+tX(X(n+s0/2),Y(-pr)+(ext?-8:16),'anello','middle','sm');
+ const H=ext?Y(Hm)+24:Math.max(y2+30,Y(-pr)+40);return SV(id,W,H,b)}
+function seeg(){const ext=$('s-t').value==='e',d=num($('s-d').value),R=ext?S471:L.S472,o=$('s-out');
+ $('s-dl').textContent=ext?'Diametro dell\'albero d₁ (mm)':'Diametro del foro d₁ (mm)';
+ $('s-src').textContent=ext?'DIN 471, d₁ 3–100 mm: tabella DIN 471 pubblicata da hc-maschinentechnik.de (non è nella tua cartella: verificala col catalogo del fornitore).':'DIN 472, d₁ 8–300 mm: dal catalogo Garotti della tua cartella.';
+ if(!(d>0)){o.innerHTML='<p class="err">Inserisci il diametro.</p>';return}
  let i=R.findIndex(r=>r[0]===d);const exact=i>=0;if(!exact){i=R.reduce((b,r,j)=>Math.abs(r[0]-d)<Math.abs(R[b][0]-d)?j:b,0)}
- const r=R[i],kv=(l,v)=>`<div><span class="lbl">${l}</span><b>${v}</b></div>`;
- let h=(exact?'':`<p class="err">Ø ${F(d,1)} non è a catalogo: mostro il più vicino, Ø ${F(r[0],0)}.</p>`)+`<div class="lbl">Ø fondo gola d₂ nel foro Ø ${F(r[0],0)}</div><div class="big">Ø ${F(r[6],1)}</div><span class="num">Anello IN${r[0]} · inox IN${r[0]}I</span>
- <div class="kv">${kv('Larghezza gola m',F(r[7],2))}${kv('Spessore anello s',F(r[1],2))}${kv('Bordo minimo n',F(r[8],1))}${kv('Profondità gola',F((r[6]-r[0])/2,2))}${kv('Ø anello libero d₃',F(r[2],1))}${kv('Altezza orecchie a',F(r[3],1))}${kv('Larghezza b',F(r[4],1))}${kv('Ø fori pinza d₄',F(r[5],1))}</div>`+sgSvg(r)+'<p class="note">Sezione del foro in scala; l\'anello è schematico.</p>';
+ const r=R[i],kv=(l,v)=>`<div><span class="lbl">${l}</span><b>${v}</b></div>`,cod=ext?`Anello DIN 471 – ${F(r[0],0)}×${F(r[1],r[1]%1?2:0).replace(/0$/,'')}`:`Anello IN${r[0]} · inox IN${r[0]}I (DIN 472)`;
+ let h=(exact?'':`<p class="err">Ø ${F(d,1)} non è a catalogo: mostro il più vicino, Ø ${F(r[0],0)}.</p>`)+`<div class="lbl">Ø fondo gola d₂ ${ext?'sull\'albero':'nel foro'} Ø ${F(r[0],0)}</div><div class="big">Ø ${F(r[6],1)}</div><span class="num">${cod}</span>
+ <h3>Gola</h3><div class="kv">${kv('Ø fondo gola d₂',F(r[6],2))}${kv('Larghezza gola m',F(r[7],2))}${kv('Profondità gola',F(Math.abs(r[6]-r[0])/2,2))}${kv('Bordo minimo n',F(r[8],1))}</div>
+ <h3>Anello</h3><div class="kv">${kv('Spessore s',F(r[1],2))}${kv('Ø anello libero d₃',F(r[2],1))}${kv('Larghezza fascia b',F(r[4],1))}${kv('Altezza orecchie a',F(r[3],1))}${kv('Ø fori pinza d₄',F(r[5],1))}</div>`
+ +ringSvg(r,ext)+'<p class="note">Vista frontale dell\'anello libero, in scala.</p>'+sgSvg(r,ext)+`<p class="note">Sezione ${ext?'dell\'albero':'del foro'} con la gola, in scala; l'anello montato è schematico.</p>`;
  const s=Math.max(0,i-3),nb=R.slice(s,s+7);
- h+=`<h3>Misure vicine</h3><div class="scroll"><table><thead><tr><th class="r">Foro d₁</th><th class="r">d₂ gola</th><th class="r">m</th><th class="r">s</th><th class="r">n</th></tr></thead><tbody>${nb.map(x=>`<tr class="${x===r?'hl':''}"><td class="r">${F(x[0],0)}</td><td class="r">${F(x[6],1)}</td><td class="r">${F(x[7],2)}</td><td class="r">${F(x[1],2)}</td><td class="r">${F(x[8],1)}</td></tr>`).join('')}</tbody></table></div>`;o.innerHTML=h}
-$('s-d').oninput=seeg;seeg();
+ h+=`<h3>Misure vicine</h3><div class="scroll"><table><thead><tr><th class="r">${ext?'Albero':'Foro'} d₁</th><th class="r">d₂ gola</th><th class="r">m</th><th class="r">s</th><th class="r">n</th></tr></thead><tbody>${nb.map(x=>`<tr class="${x===r?'hl':''}"><td class="r">${F(x[0],0)}</td><td class="r">${F(x[6],1)}</td><td class="r">${F(x[7],2)}</td><td class="r">${F(x[1],2)}</td><td class="r">${F(x[8],1)}</td></tr>`).join('')}</tbody></table></div>`;o.innerHTML=h}
+$('s-d').oninput=seeg;$('s-t').onchange=()=>{$('s-d').value=$('s-t').value==='e'?'30':'40';seeg()};seeg();
+
 
 /* LINGUETTE DIN 6885 */
 const LG1=[[8,10,3,3,1.8,1.4,.9],[10,12,4,4,2.5,1.8,1.2],[12,17,5,5,3,2.3,1.7],[17,22,6,6,3.5,2.8,2.2],[22,30,8,7,4,3.3,2.4],[30,38,10,8,5,3.3,2.4],[38,44,12,8,5,3.3,2.4],[44,50,14,9,5.5,3.8,2.9],[50,58,16,10,6,4.3,3.4],
