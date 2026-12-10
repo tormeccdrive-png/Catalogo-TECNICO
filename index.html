@@ -91,7 +91,7 @@ tr.hl td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 <h1>Calcolatori tecnici</h1>
 <p class="sub">Strumenti rapidi con i dati delle nostre tabelle e norme.</p></div><button id="inst" type="button" hidden>Installa come app</button></div>
 <nav id="tabs">
-<a href="#iso">Tolleranze ISO</a><a href="#generali">Tolleranze generali</a><a href="#filetti">Filettature</a><a href="#gole76">Gole filetti DIN 76</a><a href="#gole">Gole DIN 509</a><a href="#seeger">Seeger DIN 471/472</a><a href="#linguette">Linguette DIN 6885</a><a href="#peso">Peso grezzo</a><a href="#barre">Taglio barre</a><a href="#rugosita">Rugosità</a>
+<a href="#iso">Tolleranze ISO</a><a href="#generali">Tolleranze generali</a><a href="#filetti">Filettature</a><a href="#gole76">Gole filetti DIN 76</a><a href="#gole">Gole DIN 509</a><a href="#seeger">Seeger DIN 471/472</a><a href="#linguette">Linguette DIN 6885</a><a href="#peso">Peso grezzo</a><a href="#barre">Taglio barre</a>
 </nav>
 </header>
 <main>
@@ -268,21 +268,7 @@ tr.hl td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 </div>
 </section>
 
-<section id="rugosita" hidden>
-<div class="calc">
-<div class="pane">
-<h2>Rugosità teorica in tornitura</h2>
-<div class="row">
-<div><label for="r-f">Avanzamento f (mm/giro)</label><input id="r-f" inputmode="decimal" value="0.15"></div>
-<div><label for="r-re">Raggio punta rε (mm)</label><select id="r-re"><option>0.2</option><option selected>0.4</option><option>0.8</option><option>1.2</option><option>1.6</option></select></div>
-</div>
-<h3>Oppure: avanzamento per una Ra richiesta</h3>
-<label for="r-ra">Ra richiesta (µm)</label>
-<input id="r-ra" inputmode="decimal" value="1.6">
-</div>
-<div class="pane" id="r-out"></div>
-</div>
-</section>
+
 </main>
 
 <script>
@@ -335,7 +321,7 @@ const save=(k,v)=>{try{localStorage.setItem('tc-'+k,v)}catch(e){}};
 const load=k=>{try{return localStorage.getItem('tc-'+k)}catch(e){return null}};
 
 /* tabs */
-const ids=['iso','generali','filetti','gole76','gole','seeger','linguette','peso','barre','rugosita'];
+const ids=['iso','generali','filetti','gole76','gole','seeger','linguette','peso','barre'];
 function route(){const h=location.hash.slice(1),lt=load('tab'),t=ids.includes(h)?h:(ids.includes(lt)?lt:'iso');
  ids.forEach(i=>$(i).hidden=i!==t);
  document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+t));save('tab',t)}
@@ -680,19 +666,6 @@ function gen(){const d=num($('q-d').value),c=$('q-c').value,g=$('q-g').value,o=$
  <h3>Angoli, classe ${c} (in base al lato più corto)</h3><div class="scroll"><table><thead><tr><th>Lato corto (mm)</th><th class="r">fino a 10</th><th class="r">10–50</th><th class="r">50–120</th><th class="r">120–400</th><th class="r">oltre 400</th></tr></thead><tbody><tr><td>Scostamento</td>${GA[ak].map(v=>`<td class="r">${v}</td>`).join('')}</tr></tbody></table></div>
  <p class="note">Rettilineità, perpendicolarità e simmetria riferite alla quota inserita. Nel tuo PDF la riga degli smussi f/m riporta "±2" per 0,5–3 mm: il valore della norma è ±0,2, ed è quello usato qui.</p>`;o.innerHTML=h}
 ['q-d','q-c','q-g'].forEach(i=>$(i).oninput=gen);gen();
-
-/* RUGOSITA */
-const RZ={12.5:100,6.3:50,3.2:25,1.6:10,.8:6.3},SYM={25:'∼',12.5:'▽',3.2:'▽▽',.8:'▽▽▽',.2:'▽▽▽▽'};
-const NC=[[1,.025],[2,.05],[3,.1],[4,.2],[5,.4],[6,.8],[7,1.6],[8,3.2],[9,6.3],[10,12.5],[11,25],[12,50]];
-function rug(){const f=num($('r-f').value),re=num($('r-re').value),ra=num($('r-ra').value),o=$('r-out');
- if(!(f>0&&re>0)){o.innerHTML='<p class="err">Inserisci avanzamento e raggio.</p>';return}
- const Rt=f*f/(8*re)*1000,Ra=f*f/(32*re)*1000,fmax=ra>0?Math.sqrt(ra*32*re/1000):NaN,cls=NC.find(c=>Ra<=c[1]);
- o.innerHTML=`<div class="lbl">Ra teorica con f ${F(f,2)} e rε ${F(re,1)}</div><div class="big">Ra ${F(Ra,2)} µm</div>${cls?`<span class="tag t-ok">rientra in N${cls[0]} (Ra ≤ ${F(cls[1],cls[1]<1?3:1).replace(/0+$/,'').replace(/,$/,'')})</span>`:''}
- <div class="kv"><div><span class="lbl">Rt teorica</span><b>${F(Rt,2)} µm</b></div><div><span class="lbl">f max per Ra ${F(ra,1)}</span><b>${F(fmax,3)} mm/giro</b></div></div>
- <h3>Classi di rugosità</h3><div class="scroll"><table><thead><tr><th>Classe</th><th class="r">Ra (µm)</th><th class="r">Rz ≈ (µm)</th><th>Segno UNIM 36</th><th class="r">f max con rε ${F(re,1)}</th></tr></thead><tbody>${NC.map(c=>`<tr class="${cls===c?'hl':''}"><td>N${c[0]}</td><td class="r">${String(c[1]).replace('.',',')}</td><td class="r">${RZ[c[1]]?String(RZ[c[1]]).replace('.',','):'–'}</td><td>${SYM[c[1]]||''}</td><td class="r">${F(Math.sqrt(c[1]*32*re/1000),3)}</td></tr>`).join('')}</tbody></table></div>
- <p class="note">Rz dalla tua tabella di conversione (indicativa: il rapporto Rz/Ra cambia con la lavorazione). Segni UNIM 36: ∼ grezza, ▽ sgrossata (Ra 12,5), ▽▽ finita (3,2), ▽▽▽ rettificata (0,8), ▽▽▽▽ superfinita (0,2).</p>
- <p class="note">Valori geometrici teorici (Ra ≈ f² / 32 rε). In pratica la rugosità reale è più alta: usura, vibrazioni, materiale e tagliente di riporto peggiorano il risultato.</p>`}
-['r-f','r-re','r-ra'].forEach(i=>$(i).oninput=rug);rug();
 
 /* APP DESKTOP */
 function appIcon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#2a2e2c');g.addColorStop(1,'#0b0c0c');
