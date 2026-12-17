@@ -126,6 +126,7 @@ tr.hl td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 <h2>Peso e costo del grezzo</h2>
 <label for="p-f">Forma</label>
 <select id="p-f"><option value="tondo">Tondo pieno</option><option value="tubo">Tubo</option><option value="esa">Esagono (chiave)</option><option value="quadro">Quadro</option><option value="piatto">Piatto / blocco</option></select>
+<div id="p-tmw"></div>
 <div class="row" id="p-dims"></div>
 <div class="row">
 <div><label for="p-q">Quantità</label><input id="p-q" inputmode="numeric" value="1"></div>
@@ -353,21 +354,79 @@ function iso(){const d=num($('i-d').value),k=$('i-k').value,l=$('i-l').value,g=+
 $('i-k').onchange=()=>ilist();$('i-l').onchange=()=>igr();$('i-g').onchange=iso;$('i-d').oninput=iso;
 
 /* PESO */
-const MAT=[['Acciaio al carbonio (S235–C45)',7.85,1.2],['Acciaio legato (39NiCrMo3, 42CrMo4)',7.85,2.2],['Inox AISI 304/316',7.95,4.5],['Alluminio 6082',2.70,5.4],['Alluminio 7075 (Ergal)',2.81,9],['Ottone CW614N',8.50,7],['Bronzo',8.80,12],['Rame',8.96,11],['Ghisa',7.20,1.5],['Titanio Gr.5',4.43,35],['POM (Delrin)',1.41,6],['PA6',1.14,6]];
-$('p-m').innerHTML=MAT.map((m,i)=>`<option value="${i}"${i===3?' selected':''}>${m[0]}</option>`).join('');
+const TUBI=[[33.7,[5,6.3,8,10]],[38.0,[5,6.3,8,10]],[42.4,[5,6.3,8,10,12.5]],[44.5,[5,6.3,8,10,12.5]],[48.3,[5,6.3,8,10,12.5]],[51.0,[5,6.3,8,10,12.5,14.2]],[54.0,[5,6.3,8,10,12.5,14.2]],[57.0,[5,6.3,8,10,12.5,14.2,16]],[60.3,[5,6.3,8,10,12.5,14.2,16,17.5]],[63.5,[5,6.3,8,10,12.5,14.2,16,17.5]],[67.0,[5,6.3,8,10,12.5,14.2,16,17.5]],[70.0,[5,6.3,8,10,12.5,14.2,16,17.5,20]],[73.0,[5,6.3,8,10,12.5,14.2,16,17.5,20]],[76.1,[5,6.3,8,10,12.5,14.2,16,17.5,20]],[82.5,[5,6.3,8,10,12.5,14.2,16,17.5,20,22.2,25]],[88.9,[5,6.3,8,10,12.5,14.2,16,17.5,20,22.2,25]],[95.0,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28]],[101.6,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30]],[108.0,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30]],[114.3,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35]],[121.0,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35,40]],[127.0,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35,40,45]],[133.0,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35,40,45]],[139.7,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35,40,45,50]],[146.0,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35,40,45,50]],[152.4,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35,40,45,50]],[159.0,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35,40,45,50,55,60]],[168.3,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35,40,45,50,55,60]],[177.8,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35,40,45,50,55,60]],[193.7,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35,40,45,50,55,60]],[203.0,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35,40,45,50,55,60]],[219.1,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35,40,45,50,55,60]],[229.0,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35,40,45,50,55,60]],[244.5,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35,40,45,50,55,60,70]],[254.0,[6.3,8,10,12.5,14.2,16,17.5,20,22.2,25,28,30,35,40,45,50,55,60,70]],[267.0,[6.3,8,10,12.5,14.2,16,17.5,20,25,30,35,40,45,50,55,60,70,80]],[273.0,[6.3,8,10,12.5,14.2,16,17.5,20,25,30,35,40,45,50,55,60,70,80]],[298.5,[8,10,12.5,14.2,16,17.5,20,25,30,35,40,45,50,55,60,70,80]],[305.0,[8,10,12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80]],[323.9,[8,10,12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80]],[330.0,[10,12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80]],[343.0,[10,12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80]],[355.6,[8,10,12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80]],[368.0,[8,10,12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80]],[381.0,[10,12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80,90]],[394.0,[10,12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80,90]],[406.4,[10,12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80,90,100]],[419.0,[10,12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80,90,100]],[431.8,[12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80,90,100]],[445.0,[12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80,90,100]],[457.2,[10,12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80,90,100]],[470.0,[12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80,90,100]],[482.6,[12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80,90,100]],[508.0,[10,12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80,90,100]],[521.0,[12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80,90,100]],[530.0,[12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80,90,100]],[558.8,[10,12.5,14.2,16,17.5,20,25,30,35,40,50,60,70,80,90,100]],[584.2,[14.2,16,17.5,20,25,30,35,40,50,60,70,80,90,100]],[609.6,[14.2,16,17.5,20,25,30,35,40,50,60,70,80,90,100]],[622.0,[20,25,30,35,40,50,60,70,80,90,100]],[635.0,[20,25,30,35,40,50,60,70,80,90,100]],[660.4,[20,25,30,35,40,50,60,70,80,90,100]],[711.2,[20,25,30,35,40,50,60,70,80,90,100]],[762.0,[20,25,30,35,40,50,60,70,80,90,100]],[812.8,[20,25,30,35,40,50,60,70,80,90,100]]];
+const tuboEur=(D,s)=>2.06924-0.00659*D-0.00535*s+0.00002*D*D+0.00006*s*s;
+// [nome, densità kg/dm³, €/kg tondi-esagoni-tubi, €/kg quadri-piatti, gruppo]; 'T' = prezzo da formula tubi
+const MAT=[
+['S235JR trafilato',7.85,1.20,1.35,'Acciai (prezzi da Acciai.xlsx)'],
+['S275JR laminato',7.85,0.90,0.90,'Acciai (prezzi da Acciai.xlsx)'],
+['S355JR laminato',7.85,1.08,1.095,'Acciai (prezzi da Acciai.xlsx)'],
+['S355JR trafilato',7.85,null,1.50,'Acciai (prezzi da Acciai.xlsx)'],
+['S355J2H tubo senza saldatura EN 10210',7.85,'T',null,'Acciai (prezzi da Acciai.xlsx)'],
+['C45 laminato',7.85,1.047,1.10,'Acciai (prezzi da Acciai.xlsx)'],
+['C45 bonificato laminato',7.85,1.35,null,'Acciai (prezzi da Acciai.xlsx)'],
+['C45 trafilato',7.85,1.222,1.50,'Acciai (prezzi da Acciai.xlsx)'],
+['42CrMo4 bonificato (+HH) laminato',7.85,1.55,null,'Acciai (prezzi da Acciai.xlsx)'],
+['39NiCrMo3 laminato',7.85,1.685,null,'Acciai (prezzi da Acciai.xlsx)'],
+['39NiCrMo3Pb trafilato',7.85,3.50,null,'Acciai (prezzi da Acciai.xlsx)'],
+['42NiCrMoS4 laminato',7.85,1.70,null,'Acciai (prezzi da Acciai.xlsx)'],
+['42NiCrMoS4 trafilato',7.85,2.20,null,'Acciai (prezzi da Acciai.xlsx)'],
+['AISI 303 trafilato',7.95,3.85,null,'Acciai (prezzi da Acciai.xlsx)'],
+['AISI 304 laminato',7.95,3.55,4.40,'Acciai (prezzi da Acciai.xlsx)'],
+['AISI 304 trafilato',7.95,4.00,null,'Acciai (prezzi da Acciai.xlsx)'],
+['AISI 316 laminato',7.95,5.60,null,'Acciai (prezzi da Acciai.xlsx)'],
+['AISI 316 trafilato',7.95,6.35,null,'Acciai (prezzi da Acciai.xlsx)'],
+['Alluminio 6082',2.80,5.40,null,'Altri metalli'],
+['Alluminio 7075 (Ergal)',2.81,9,null,'Altri metalli'],
+['Ottone CW614N',8.50,7,null,'Altri metalli'],
+['Bronzo GCuSn12 / B14 / 85.5.5.5',8.90,12,null,'Altri metalli'],
+['Bronzo all\'alluminio UNI 5275',7.50,12,null,'Altri metalli'],
+['Rame',8.92,11,null,'Altri metalli'],
+['Ghisa',7.30,2.10,null,'Altri metalli'],
+['Titanio Gr.5',4.43,35,null,'Plastiche e altro'],
+['POM (Delrin)',1.41,6,null,'Plastiche e altro'],
+['PA6',1.14,6,null,'Plastiche e altro']];
+const MAT0=MAT.findIndex(m=>m[0]==='Alluminio 6082'),MATT=MAT.findIndex(m=>m[2]==='T');
+{let h='',gr='';MAT.forEach((m,i)=>{if(m[4]!==gr){h+=(gr?'</optgroup>':'')+`<optgroup label="${m[4]}">`;gr=m[4]}h+=`<option value="${i}"${i===MAT0?' selected':''}>${m[0]}</option>`});$('p-m').innerHTML=h+'</optgroup>'}
 const DIMS={tondo:[['D','Diametro'],['L','Lunghezza']],tubo:[['D','Ø esterno'],['d','Ø interno'],['L','Lunghezza']],esa:[['s','Chiave'],['L','Lunghezza']],quadro:[['a','Lato'],['L','Lunghezza']],piatto:[['a','Larghezza'],['b','Spessore'],['L','Lunghezza']]};
-const DV={D:50,d:30,L:100,s:30,a:50,b:20};
-function dims(){$('p-dims').innerHTML=DIMS[$('p-f').value].map(([k,t])=>`<div><label for="p-${k}">${t} (mm)</label><input id="p-${k}" inputmode="decimal" value="${DV[k]}"></div>`).join('');
- $('p-dims').querySelectorAll('input').forEach(i=>i.oninput=e=>{DV[e.target.id.slice(2)]=e.target.value;peso()})}
-function setMat(){const m=MAT[$('p-m').value];$('p-rho').value=F(m[1]);$('p-eur').value=F(m[2])}
-function peso(){const g=k=>num(DV[k]),f=$('p-f').value,L1=g('L');let A;
- if(f==='tondo')A=Math.PI*g('D')**2/4;else if(f==='tubo')A=Math.PI*(g('D')**2-g('d')**2)/4;else if(f==='esa')A=Math.sqrt(3)/2*g('s')**2;else if(f==='quadro')A=g('a')**2;else A=g('a')*g('b');
+const DV={D:50,d:30,L:100,s:30,a:50,b:20,tm:'libera',tD:17,ts:10};
+let eurMan=false;
+function tubo(){const r=TUBI[DV.tD];let s=num(DV.ts);if(!r[1].includes(s))s=r[1][0];DV.ts=s;return{D:r[0],s,d:r[0]-2*s}}
+function dims(){const f=$('p-f').value;let h='';
+ $('p-tmw').innerHTML=f==='tubo'?`<label for="p-tm">Tipo di tubo</label><select id="p-tm"><option value="libera"${DV.tm==='libera'?' selected':''}>Misura libera</option><option value="pront"${DV.tm==='pront'?' selected':''}>Prontuario tubi S355J2H (EN 10210)</option></select>`:'';
+ if(f==='tubo'){
+  if(DV.tm==='pront'){const t=tubo();
+   h+=`<div><label for="p-tD">Ø esterno (mm)</label><select id="p-tD">${TUBI.map((r,i)=>`<option value="${i}"${i===+DV.tD?' selected':''}>${F(r[0],1)}</option>`).join('')}</select></div>`;
+   h+=`<div><label for="p-ts">Spessore (mm)</label><select id="p-ts">${TUBI[DV.tD][1].map(s=>`<option value="${s}"${s===t.s?' selected':''}>${F(s,Number.isInteger(s)?0:1)}</option>`).join('')}</select></div>`;
+   h+=`<div><label for="p-L">Lunghezza (mm)</label><input id="p-L" inputmode="decimal" value="${DV.L}"></div>`}}
+ if(!(f==='tubo'&&DV.tm==='pront'))h+=DIMS[f].map(([k,t])=>`<div><label for="p-${k}">${t} (mm)</label><input id="p-${k}" inputmode="decimal" value="${DV[k]}"></div>`).join('');
+ $('p-dims').innerHTML=h;
+ $('p-dims').querySelectorAll('input').forEach(i=>i.oninput=e=>{DV[e.target.id.slice(2)]=e.target.value;autoEur();peso()});
+ if($('p-tm'))$('p-tm').onchange=e=>{DV.tm=e.target.value;if(DV.tm==='pront'){$('p-m').value=MATT;setMat()}dims();peso()};
+ if($('p-tD'))$('p-tD').onchange=e=>{DV.tD=+e.target.value;dims();autoEur();peso()};
+ if($('p-ts'))$('p-ts').onchange=e=>{DV.ts=num(e.target.value);autoEur();peso()}}
+function geo(){const g=k=>num(DV[k]),f=$('p-f').value;
+ if(f==='tubo'&&DV.tm==='pront'){const t=tubo();return{A:Math.PI*(t.D**2-t.d**2)/4,t}}
+ if(f==='tondo')return{A:Math.PI*g('D')**2/4};if(f==='tubo')return{A:Math.PI*(g('D')**2-g('d')**2)/4,t:{D:g('D'),d:g('d'),s:(g('D')-g('d'))/2}};
+ if(f==='esa')return{A:Math.sqrt(3)/2*g('s')**2};if(f==='quadro')return{A:g('a')**2};return{A:g('a')*g('b')}}
+function prezzo(){const m=MAT[$('p-m').value],f=$('p-f').value,flat=f==='quadro'||f==='piatto';
+ if(m[2]==='T'){const t=geo().t;return f==='tubo'&&t&&t.D>0&&t.s>0?tuboEur(t.D,t.s):null}
+ return flat?(m[3]??m[2]):(m[2]??m[3])}
+function autoEur(){if(eurMan)return;const p=prezzo();$('p-eur').value=p==null?'':F(p,p<10?3:2)}
+function setMat(){const m=MAT[$('p-m').value];$('p-rho').value=F(m[1]);eurMan=false;autoEur()}
+function peso(){const L1=num(DV.L),{A,t}=geo(),m=MAT[$('p-m').value];
  const rho=num($('p-rho').value),q=num($('p-q').value)||1,eur=num($('p-eur').value),kg=A*L1*rho/1e6,o=$('p-out');
  if(!(kg>0)){o.innerHTML='<p class="err">Controlla le misure.</p>';return}
+ const hasEur=Number.isFinite(eur);
+ let notaT='';if($('p-f').value==='tubo'&&DV.tm==='pront')notaT=`<p class="note"><b>Tubo Ø ${F(t.D,1)} × ${F(t.s,1)}</b>: Ø interno ${F(t.d,1)} mm. Peso al metro del prontuario (acciaio 7,85 kg/dm³): ${F(A*7.85/1000,1)} kg/m.</p>`;
+ let notaP=m[2]==='T'?'<p class="note">Prezzo €/kg dalla formula dei tubi laminati di Acciai.xlsx, che dipende da Ø esterno e spessore (±0,10 €/kg).</p>':
+  /Acciai/.test(m[4])?'<p class="note">Prezzo €/kg da Acciai.xlsx: per quadri e piatti uso il prezzo dei piatti quando c\'è. Se è cambiato, scrivi quello dell\'ultima offerta.</p>':
+  '<p class="note">Densità da Altri metalli.xls (Ghifer). I prezzi €/kg dei metalli non ferrosi e delle plastiche sono indicativi: scrivi quello della tua ultima offerta.</p>';
+ if(!hasEur)notaP+='<p class="note">Per questo materiale e questa forma non ho un prezzo: scrivilo tu nel campo Prezzo.</p>';
  o.innerHTML=`<div class="lbl">Peso del singolo grezzo</div><div class="big">${F(kg,kg<1?3:2)} kg</div>
- <div class="kv"><div><span class="lbl">Totale ${F(q,0)} pz</span><b>${F(kg*q,2)} kg</b></div><div><span class="lbl">Costo materiale / pz</span><b>${F(kg*eur,2)} €</b></div><div><span class="lbl">Costo totale</span><b>${F(kg*eur*q,2)} €</b></div><div><span class="lbl">Peso al metro</span><b>${F(A*rho/1000,2)} kg/m</b></div></div>
- <p class="note">I prezzi €/kg sono indicativi (Al 6082 = 5,40 €/kg come nel preventivatore): scrivi quello della tua ultima offerta.</p>`}
-$('p-f').onchange=()=>{dims();peso()};$('p-m').onchange=()=>{setMat();peso()};['p-q','p-rho','p-eur'].forEach(i=>$(i).oninput=peso);
+ <div class="kv"><div><span class="lbl">Totale ${F(q,0)} pz</span><b>${F(kg*q,2)} kg</b></div><div><span class="lbl">Costo materiale / pz</span><b>${hasEur?F(kg*eur,2)+' €':'–'}</b></div><div><span class="lbl">Costo totale</span><b>${hasEur?F(kg*eur*q,2)+' €':'–'}</b></div><div><span class="lbl">Peso al metro</span><b>${F(A*rho/1000,2)} kg/m</b></div></div>
+ ${notaT}${notaP}`}
+$('p-f').onchange=()=>{dims();autoEur();peso()};$('p-m').onchange=()=>{setMat();peso()};['p-q','p-rho'].forEach(i=>$(i).oninput=peso);$('p-eur').oninput=()=>{eurMan=true;peso()};
 dims();setMat();peso();
 
 /* BARRE */
